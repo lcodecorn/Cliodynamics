@@ -1,0 +1,26 @@
+[project]
+name = "cliodynamics"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "LeoS", email = "<sourisleo0@gmail.com>" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "country-converter>=1.3.2",
+    "dbt-snowflake>=1.12.5",
+    "pandas>=3.1.1",
+    "pyarrow>=26.0.1",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "snowflake-connector-python[pandas]>=5.2.0",
+    "wbgapi>=1.0.14",
+]
+
+[project.scripts]
+cliodynamics = "cliodynamics:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"

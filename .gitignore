@@ -1,0 +1,7 @@
+.env
+*.p8
+data/
+.venv/
+dbt/**/target/
+dbt/**/dbt_packages/
+dbt/**/logs/
