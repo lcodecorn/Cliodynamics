@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: int_country_year_spine
+    description: One row per country-year in which the state exists (31 December rule), 1990 to the last UCDP year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gwcode, year]
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [iso3, year]

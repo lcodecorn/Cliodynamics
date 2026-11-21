@@ -49,3 +49,27 @@ ISO3 codes come from name matching with `country_converter`. Manual overrides ar
 | 816 | Vietnam | VNM | |
 
 The GW three-letter abbreviations (`gw_abbr`) are **not** ISO codes and are never used for joins.
+
+## Target variables
+
+Both variables are in `fct_country_year_panel` and are built from the UCDP/PRIO Armed Conflict Dataset (`stg_ucdp__country_year`).
+
+### `conflict_t`
+
+**1 if the country has at least one civil armed conflict in year t, otherwise 0.**
+
+- **Civil armed conflict:** a UCDP state-based conflict of type 3 (intrastate) or type 4 (internationalized intrastate) that reaches at least 25 battle-related deaths in the calendar year. Extrasystemic (type 1) and interstate (type 2) conflicts are excluded.
+- **Country assignment:** by `gwno_loc`, the GW code of the country where the conflict takes place. When `gwno_loc` lists several countries (for example `"625, 626"`), the conflict counts for each of them.
+- **Zeros:** UCDP only lists conflict-years. A country-year in the spine with no matching UCDP row gets 0.
+- **Coverage:** the spine stops at the last year covered by UCDP (2025 in version 26.1), so a 0 always means "no conflict recorded", never "no data yet".
+
+### `conflict_incidence_t1`
+
+**The value of `conflict_t` for the same country in year t+1.** This is the prediction target for the incidence model: using information available in year t, predict whether the country has a civil armed conflict in t+1.
+
+- Computed as `lead(conflict_t)` over each `iso3`, ordered by year. Yugoslavia (to 2005) and Serbia (from 2006) share `SRB`, so the series continues across the change.
+- **Null** in the last UCDP year (2025): the outcome is not known yet. These are the rows the model forecasts.
+- **Null** in a state's last year of existence (for example Czechoslovakia in 1992), because there is no t+1 row.
+- Rows with a null target are excluded from training and evaluation.
+
+The onset target (`conflict_onset_t1`: conflict in t+1 and no conflict in t) is defined in Phase 2.

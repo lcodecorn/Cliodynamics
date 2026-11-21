@@ -12,3 +12,32 @@ models:
         data_tests: [not_null]
       - name: last_year
         data_tests: [not_null]
+  - name: fct_country_year_panel
+    description: Country-year modeling panel, 1990 to the last UCDP year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [iso3, year]
+    columns:
+      - name: iso3
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: iso3
+      - name: year
+        data_tests: [not_null]
+      - name: conflict_t
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: conflict_incidence_t1
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
