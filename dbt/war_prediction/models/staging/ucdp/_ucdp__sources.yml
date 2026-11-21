@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: ucdp
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_ucdp_acd
+        description: UCDP/PRIO Armed Conflict Dataset as delivered (all columns text). One row per conflict-year.

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: dim_country
+    description: One row per Gleditsch-Ward state entity existing on 31 December of any year from 1990 on.
+    columns:
+      - name: gwcode
+        data_tests: [unique, not_null]
+      - name: iso3
+        data_tests: [not_null]
+      - name: first_year
+        data_tests: [not_null]
+      - name: last_year
+        data_tests: [not_null]

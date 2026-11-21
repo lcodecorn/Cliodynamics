@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_ucdp__conflict_year
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [conflict_id, year]
+    columns:
+      - name: year
+        data_tests: [not_null]
+      - name: gwno_loc
+        data_tests: [not_null]
+      - name: type_of_conflict
+        data_tests:
+          - accepted_values: { values: [1, 2, 3, 4], quote: false }
+      - name: intensity_level
+        data_tests:
+          - accepted_values: { values: [1, 2], quote: false }
+
+  - name: stg_ucdp__country_year
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [gwcode, year]
+    columns:
+      - name: gwcode
+        data_tests: [not_null]
