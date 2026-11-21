@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: wdi
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_wdi_country_year
+        description: World Bank WDI, long format (iso3, year, indicator_code, value).

@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: stg_wdi__country_year
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [iso3, year]
+    columns:
+      - name: iso3
+        data_tests: [not_null]

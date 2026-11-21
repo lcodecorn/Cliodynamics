@@ -10,6 +10,14 @@ ucdp as (
     select * from {{ ref('stg_ucdp__country_year') }}
 ),
 
+vdem as (
+    select * from {{ ref('stg_vdem__country_year') }}
+),
+
+wdi as (
+    select * from {{ ref('stg_wdi__country_year') }}
+),
+
 joined as (
     select
         s.iso3,
@@ -20,13 +28,39 @@ joined as (
         coalesce(u.civil_conflict, 0)       as conflict_t,
         coalesce(u.civil_war, 0)            as civil_war_t,
         coalesce(u.n_civil_conflicts, 0)    as n_civil_conflicts_t,
-        coalesce(u.interstate_conflict, 0)  as interstate_conflict_t
+        coalesce(u.interstate_conflict, 0)  as interstate_conflict_t,
+        v.vdem_electoral_democracy,
+        v.vdem_liberal_democracy,
+        v.vdem_regime_type,
+        v.vdem_civil_liberties,
+        v.vdem_physical_integrity,
+        v.vdem_cso_repression,
+        v.vdem_political_corruption,
+        v.vdem_rule_of_law,
+        w.wdi_gdp_pc_const_usd,
+        w.wdi_gdp_growth,
+        w.wdi_inflation,
+        w.wdi_unemployment,
+        w.wdi_youth_unemployment,
+        w.wdi_population,
+        w.wdi_urban_share,
+        w.wdi_urban_growth,
+        w.wdi_infant_mortality,
+        w.wdi_tertiary_enrollment,
+        w.wdi_tax_revenue_gdp,
+        w.wdi_military_exp_gdp
     from spine s
     join countries c
         on c.gwcode = s.gwcode
     left join ucdp u
         on u.gwcode = s.gwcode
        and u.year = s.year
+    left join vdem v
+        on v.iso3 = s.iso3
+       and v.year = s.year
+    left join wdi w
+        on w.iso3 = s.iso3
+       and w.year = s.year
 )
 
 select
