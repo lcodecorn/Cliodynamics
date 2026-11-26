@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: cow
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_cow_contiguity
+        description: COW Direct Contiguity, directed dyad-year, as delivered (all columns text).

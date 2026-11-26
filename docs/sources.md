@@ -67,3 +67,25 @@ Each source used in the project, with its citation, the exact file used, and whe
 
 - **Country matching:** the WDI `Country Code` is used as ISO3. Aggregates (World, regions, income groups) are removed because they have no `Region` in `WDICountry.csv`. Territories and microstates outside the GW list do not match the panel and are left out. WDI does not cover Taiwan (`TWN`), and has no data under Czechoslovakia (`CSK`, 1990–1992); these country-years have missing WDI values.
 - **Change from the plan:** the plan used the Snowflake Marketplace. The bulk CSV was used instead because it gives a known, fixed file structure that does not depend on a Marketplace listing or the Snowflake trial. The World Bank API (`wbgapi`) was tried first but the connection to `api.worldbank.org` failed (SSL handshake error).
+
+## COW Direct Contiguity
+
+- **Citation:** Stinnett, Douglas M., Jaroslav Tir, Philip Schafer, Paul F. Diehl & Charles Gochman. 2002. "The Correlates of War Project Direct Contiguity Data, Version 3." *Conflict Management and Peace Science* 19(2): 58–66. https://doi.org/10.1177/073889420201900203 (TODO: check against the citation given on the COW Direct Contiguity page.)
+- **Provider:** Correlates of War Project, correlatesofwar.org (Data Sets → Direct Contiguity)
+- **Version:** 3.2
+- **File:** `contdird.csv` (directed dyad-year: each pair appears twice, once from each side), 82,498 rows, coverage 1816 to 2016
+- **Downloaded:** 2026-11-26
+- **Local path:** `data/raw/cow/contdird.csv` (not committed)
+- **Used in:** `ingestion/load_cow_contiguity.py` → `RAW.RAW_COW_CONTIGUITY` (all columns as text) → `stg_cow__contiguity` → `int_land_neighbors` → `int_neighbor_conflict` → `fct_country_year_panel`
+- **Contiguity types (`conttype`):** 1 = land or river border; 2 = separated by up to 12 miles of water; 3 = up to 24 miles; 4 = up to 150 miles; 5 = up to 400 miles. The panel uses type 1 only (see `definitions.md`).
+- **COW → GW code mapping** (macro `cow_to_gw`, applied in `stg_cow__contiguity`). COW and GW codes are identical except:
+
+  | COW code | Entity | GW code | Rule |
+  |---|---|---|---|
+  | 255 | Germany (unified, from October 1990) | 260 | Always |
+  | 679 | Yemen (unified, from May 1990) | 678 | Always |
+  | 345 | Yugoslavia / Serbia | 340 | From 2006, after Montenegro's independence |
+
+  In 1990, COW lists both West Germany (260) and unified Germany (255), and both the Yemen Arab Republic (678) and unified Yemen (679), so after mapping some pairs appear twice in that year. A few other pairs are listed twice in a single year. `stg_cow__contiguity` keeps one row per pair and year, with the closest contact (lowest `conttype`).
+- **Codes not in the panel:** border pairs involving Monaco, Liechtenstein, Andorra and San Marino (microstates, not in the GW main list), and East Germany and South Yemen in 1990 (ended during 1990, so not counted under the 31 December rule), do not match the panel. The test `assert_contiguity_codes_in_spine` lists them as a warning (102 rows).
+- **Carry-forward after 2016:** the data ends in 2016. For 2017 to the last panel year, `int_land_neighbors` reuses the 2016 border pairs, as long as both states still exist in the panel that year. Rows created this way have `is_carried_forward = true`. This is reasonable because land borders between sovereign states have not changed since 2016, but any future change in borders or new state would need a data update.

@@ -10,3 +10,10 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [iso3, year]
+
+  - name: int_neighbor_conflict
+    description: One row per panel country-year with the number of land neighbors and neighbors in civil conflict.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gwcode, year]

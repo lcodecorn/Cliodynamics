@@ -112,3 +112,30 @@ UCDP assigns conflicts to the GW code of the state where they took place. The cr
 - **East Germany** (GW 265, to October 1990): no UCDP conflicts, so no effect in practice.
 
 The same applies to a conflict that took place in a state before a new state split from it (for example, the 1971 Bangladesh war is located in Pakistan, GW 770, so it counts for Pakistan, not Bangladesh). For these countries, `years_since_conflict` may be too high and `n_conflict_years_since_1946` too low.
+
+## Neighbor features
+
+Built in `int_neighbor_conflict` from COW Direct Contiguity (see `sources.md`) and joined into `fct_country_year_panel` on `gwcode` and year.
+
+### Who counts as a neighbor
+
+**Two countries are neighbors in year t if they share a land or river border in t** (COW contiguity type 1). Countries separated only by water (types 2 to 5, up to 400 miles) are not counted.
+
+- **Why land borders only:** the main ways a civil conflict spreads to a neighbor (refugee flows, rebel bases across the border, arms trafficking, ethnic groups split by the border) mostly need a land border. Including sea distances up to 400 miles would make, for example, many island and coastal states "neighbors" with little real exposure.
+- Only neighbors that are in the panel count. Microstates (Monaco, Liechtenstein, Andorra, San Marino) are not in the panel, so they are not counted as neighbors of France, Spain, Italy, Switzerland or Austria.
+- After 2016 (end of the COW data), the 2016 borders are carried forward (see `sources.md`).
+
+### The four features
+
+| Column | Definition |
+|---|---|
+| `n_land_neighbors` | Number of land neighbors in year t |
+| `n_neighbors_in_conflict` | Number of land neighbors with `conflict_t = 1` (civil armed conflict, same definition as the target) in year t |
+| `any_neighbor_in_conflict` | True if `n_neighbors_in_conflict > 0` |
+| `share_neighbors_in_conflict` | `n_neighbors_in_conflict / n_land_neighbors` |
+
+All four use year t, the same year as the other features, so they are available when predicting t+1.
+
+### Why the share is null for countries with no land neighbors
+
+Island states such as Japan, Madagascar or New Zealand have `n_land_neighbors = 0`. The share would be 0 / 0, which has no meaningful value. Setting it to 0 would tell the model these countries live in a peaceful neighborhood, which is not the same thing as having no neighborhood. It is therefore left **null**. For these countries, `n_land_neighbors = 0` already carries the information, and the model can use it together with the null share.

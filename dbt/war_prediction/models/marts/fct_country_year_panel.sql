@@ -22,6 +22,10 @@ history as (
     select * from {{ ref('int_conflict_history') }}
 ),
 
+neighbors as (
+    select * from {{ ref('int_neighbor_conflict') }}
+),
+
 joined as (
     select
         s.iso3,
@@ -36,6 +40,10 @@ joined as (
         h.years_since_conflict,
         h.no_conflict_since_1946,
         h.n_conflict_years_since_1946,
+        nb.n_land_neighbors,
+        nb.n_neighbors_in_conflict,
+        nb.n_neighbors_in_conflict > 0                                    as any_neighbor_in_conflict,
+        nb.n_neighbors_in_conflict / nullif(nb.n_land_neighbors, 0)       as share_neighbors_in_conflict,
         v.vdem_electoral_democracy,
         v.vdem_liberal_democracy,
         v.vdem_regime_type,
@@ -71,6 +79,9 @@ joined as (
     left join history h
         on h.iso3 = s.iso3
        and h.year = s.year
+    left join neighbors nb
+        on nb.gwcode = s.gwcode
+       and nb.year = s.year
 )
 
 select

@@ -1,0 +1,15 @@
+version: 2
+
+models:
+  - name: stg_cow__contiguity
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gwcode_a, gwcode_b, year]
+    columns:
+      - name: contiguity_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
