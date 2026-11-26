@@ -55,3 +55,24 @@ models:
                 quote: false
       - name: years_since_conflict
         data_tests: [not_null]
+
+  - name: fct_missingness_by_variable
+    description: Data-quality report. One row per panel variable and year, with the share of countries that have a value.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [variable, year]
+    columns:
+      - name: share_present
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+  - name: fct_missingness_by_country
+    description: Data-quality report. One row per country and panel variable, with the share of the country's panel years that have a value.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [iso3, variable]
