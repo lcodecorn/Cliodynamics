@@ -18,6 +18,10 @@ wdi as (
     select * from {{ ref('stg_wdi__country_year') }}
 ),
 
+history as (
+    select * from {{ ref('int_conflict_history') }}
+),
+
 joined as (
     select
         s.iso3,
@@ -29,6 +33,9 @@ joined as (
         coalesce(u.civil_war, 0)            as civil_war_t,
         coalesce(u.n_civil_conflicts, 0)    as n_civil_conflicts_t,
         coalesce(u.interstate_conflict, 0)  as interstate_conflict_t,
+        h.years_since_conflict,
+        h.no_conflict_since_1946,
+        h.n_conflict_years_since_1946,
         v.vdem_electoral_democracy,
         v.vdem_liberal_democracy,
         v.vdem_regime_type,
@@ -61,9 +68,16 @@ joined as (
     left join wdi w
         on w.iso3 = s.iso3
        and w.year = s.year
+    left join history h
+        on h.iso3 = s.iso3
+       and h.year = s.year
 )
 
 select
     *,
-    lead(conflict_t) over (partition by iso3 order by year) as conflict_incidence_t1
+    lead(conflict_t) over (partition by iso3 order by year) as conflict_incidence_t1,
+    case
+        when conflict_t = 1 then null   -- already in conflict: not at risk of onset
+        else lead(conflict_t) over (partition by iso3 order by year)
+    end as conflict_onset_t1
 from joined

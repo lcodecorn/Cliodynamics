@@ -72,4 +72,43 @@ Both variables are in `fct_country_year_panel` and are built from the UCDP/PRIO 
 - **Null** in a state's last year of existence (for example Czechoslovakia in 1992), because there is no t+1 row.
 - Rows with a null target are excluded from training and evaluation.
 
-The onset target (`conflict_onset_t1`: conflict in t+1 and no conflict in t) is defined in Phase 2.
+### `conflict_onset_t1`
+
+**1 if the country is at peace in year t and has a civil armed conflict in t+1. 0 if it is at peace in both years. Null if it is in conflict in year t.** This is the prediction target for the onset model.
+
+| `conflict_t` | `conflict_t` in t+1 | `conflict_onset_t1` |
+|---|---|---|
+| 0 | 1 | 1 (onset) |
+| 0 | 0 | 0 |
+| 1 | 0 or 1 | null |
+
+- **Why null when `conflict_t = 1`:** a country already in conflict is not at risk of an onset. Coding these years as 0 would put ongoing wars among the "no onset" cases and teach the model that being at war predicts peace. Leaving them null removes them from the onset model, which is the standard approach in the onset literature. The incidence target (`conflict_incidence_t1`) covers those years.
+- **Also null** in the same cases as `conflict_incidence_t1`: the last UCDP year (2025) and a state's last year of existence.
+- **A conflict that pauses for one year and resumes counts as a new onset.** No minimum peace gap is required in this version.
+
+## Conflict history features
+
+Built in `int_conflict_history` and joined into `fct_country_year_panel`. They use the **full UCDP history from 1946**, not only the panel years from 1990, so a country's past conflicts before 1990 are counted. A "conflict year" is a year with `conflict_t = 1` (same definition as above).
+
+### `years_since_conflict`
+
+**The number of years since the country's most recent conflict year, counting year t itself.**
+
+- **0** in a year with conflict.
+- Otherwise t minus the last conflict year (for example, last conflict in 2015 gives 5 in 2020).
+- **Censoring rule:** if the country has had no conflict since 1946, the count starts from 1946 or from the year the state came into existence, whichever is later: `t − max(1946, first_year)`. These values are a lower bound on the true peace duration, so they are flagged with `no_conflict_since_1946`.
+
+### Related columns
+
+- `no_conflict_since_1946`: true if the country has no conflict year between 1946 and t.
+- `n_conflict_years_since_1946`: number of conflict years between 1946 and t, including t.
+
+### Known limitation: states that disappeared before 1990
+
+UCDP assigns conflicts to the GW code of the state where they took place. The crosswalk only keeps states that exist in 1990 or later, so conflicts located in states that ended earlier are **not counted in their successor's history**:
+
+- **South Vietnam** (GW 817, to 1975): the Vietnam War conflict years are not in Vietnam's (`VNM`, GW 816) history.
+- **South Yemen** (GW 680, to May 1990): for example, the 1986 civil war is not in Yemen's (`YEM`, GW 678) history.
+- **East Germany** (GW 265, to October 1990): no UCDP conflicts, so no effect in practice.
+
+The same applies to a conflict that took place in a state before a new state split from it (for example, the 1971 Bangladesh war is located in Pakistan, GW 770, so it counts for Pakistan, not Bangladesh). For these countries, `years_since_conflict` may be too high and `n_conflict_years_since_1946` too low.

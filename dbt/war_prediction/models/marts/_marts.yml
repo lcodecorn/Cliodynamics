@@ -18,6 +18,12 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [iso3, year]
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "conflict_onset_t1 is null or conflict_t = 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "conflict_t = 0 or years_since_conflict = 0"
     columns:
       - name: iso3
         data_tests:
@@ -41,3 +47,11 @@ models:
               arguments:
                 values: [0, 1]
                 quote: false
+      - name: conflict_onset_t1
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: years_since_conflict
+        data_tests: [not_null]
