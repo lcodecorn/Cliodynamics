@@ -27,3 +27,11 @@ def load_df(df: pd.DataFrame, table: str, source_version: str, schema="RAW"):
         write_pandas(con, df, table.upper(), auto_create_table=True,
                      overwrite=True, quote_identifiers=False)
     print(f"Loaded {len(df):,} rows into {schema}.{table.upper()}")
+
+
+def query_df(sql: str, schema="MARTS") -> pd.DataFrame:
+    """Run a query and return the result as a DataFrame with lowercase column names."""
+    with connect(schema) as con:
+        df = con.cursor().execute(sql).fetch_pandas_all()
+    df.columns = [c.lower() for c in df.columns]
+    return df
