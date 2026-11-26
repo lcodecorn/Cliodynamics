@@ -237,3 +237,27 @@ Unlike EPR, WID values are **not** carried forward after the last WID year. They
 
 - Recent WID years are often extrapolated by WID and revised in later releases, so copying them forward would stack one estimate on another.
 - Leaving them null keeps the gap visible in the missingness mart and lets the modeling phase decide how to handle it.
+
+## Fiscal features (IMF WEO)
+
+Built in `stg_weo__country_year` from the IMF World Economic Outlook (see `sources.md`) and joined into `fct_country_year_panel` on `iso3` and year. All values are in percent of GDP and refer to **general government** (central plus regional and local government and social security), which makes them more comparable across countries than central-government-only figures.
+
+| Column | Definition |
+|---|---|
+| `weo_gov_debt_gdp` | Gross debt of general government |
+| `weo_fiscal_balance_gdp` | Net lending (+) or borrowing (−): revenue minus expenditure. Negative values are deficits |
+| `weo_gov_revenue_gdp` | Total revenue (taxes, social contributions, grants, other revenue) |
+| `weo_gov_expenditure_gdp` | Total expenditure |
+
+**Link to the theory:** these measure state fiscal stress, one of the three drivers in Turchin's structural-demographic theory. A state with high debt, persistent deficits and low revenue has less capacity to pay its army and officials, buy elite loyalty and deliver services.
+
+`weo_gov_revenue_gdp` overlaps with `wdi_tax_revenue_gdp` (WDI). They are not the same measure: WDI covers tax revenue of central government only, WEO covers all revenue of general government. Both are kept; the modeling phase can check whether one is redundant.
+
+### `weo_is_estimate`
+
+**True if at least one of the four WEO values in that country-year is an IMF estimate or projection rather than actual data.**
+
+- A value is an estimate when its year is after the `Estimates Start After` year that WEO gives for that country and series. If that year is unknown, the value is also treated as an estimate (conservative choice).
+- The flag is set per row: if any of the four series is estimated, the whole row is flagged.
+- **Why it matters:** projections are IMF forecasts. Using them as features would let the model learn partly from the IMF's own view of the future, which is a form of leakage. In the April 2025 edition, all 2025 values are projections, and many 2023–2024 values are estimates.
+- As with `wpp_is_projection` and `epr_is_carried_forward`, the flag lets the modeling phase decide explicitly how to treat these rows.

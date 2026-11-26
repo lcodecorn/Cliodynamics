@@ -30,6 +30,10 @@ wid as (
     select * from {{ ref('stg_wid__country_year') }}
 ),
 
+weo as (
+    select * from {{ ref('stg_weo__country_year') }}
+),
+
 history as (
     select * from {{ ref('int_conflict_history') }}
 ),
@@ -95,7 +99,12 @@ joined as (
         wi.wid_top10_income_share,
         wi.wid_top1_income_share,
         wi.wid_bottom50_income_share,
-        wi.wid_top10_wealth_share
+        wi.wid_top10_wealth_share,
+        wo.weo_gov_debt_gdp,
+        wo.weo_fiscal_balance_gdp,
+        wo.weo_gov_revenue_gdp,
+        wo.weo_gov_expenditure_gdp,
+        wo.weo_is_estimate
     from spine s
     join countries c
         on c.gwcode = s.gwcode
@@ -123,6 +132,9 @@ joined as (
     left join neighbors nb
         on nb.gwcode = s.gwcode
        and nb.year = s.year
+    left join weo wo
+        on wo.iso3 = s.iso3
+       and wo.year = s.year
 )
 
 select

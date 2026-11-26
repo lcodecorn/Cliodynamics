@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: weo
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_weo_fiscal
+        description: IMF WEO fiscal series, long format, values as text, with Estimates Start After per country and series.

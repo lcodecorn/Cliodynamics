@@ -137,3 +137,25 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **Country matching:** `iso3` is joined to the panel. Territories and microstates do not match. WID has no Czechoslovakia series, so `CSK` 1990–1992 has missing values.
 - **Data quality:** for countries without tax or survey data, WID values are estimated by WID from regional patterns and other countries. Coverage is therefore wide, but the reliability of the values varies a lot between countries.
 - **No carry-forward:** years after the last WID year are left null (see `definitions.md`).
+
+## IMF World Economic Outlook (WEO)
+
+- **Citation:** International Monetary Fund. 2025. *World Economic Outlook Database, April 2025*. Washington, DC: IMF.
+- **Provider:** International Monetary Fund, imf.org (Data → World Economic Outlook Databases → Entire dataset, by countries)
+- **Edition:** April 2025. Newer editions exist; to update, download the new file and change `EDITION` and `SRC` in the loader.
+- **File:** `weoapr2025all.xls`, 8,625 rows (one row per country and series), 196 countries, year columns 1980 to 2030. **Despite the `.xls` extension, the file is tab-separated text in UTF-16 encoding**, not an Excel workbook. Its last line is a footer ("International Monetary Fund, World Economic Outlook Database, April 2025") and is dropped by the loader.
+- **Downloaded:** 2026-11-26
+- **Local path:** `data/raw/weo/weoapr2025all.xls` (not committed)
+- **Used in:** `ingestion/load_weo.py` → `RAW.RAW_WEO_FISCAL` (long format: `iso_weo`, `subject_code`, `units`, `scale`, `estimates_start_after`, `year`, `value`; years 1989 to 2025; values kept as text) → `stg_weo__country_year` → `fct_country_year_panel`
+- **Series used** (all in percent of GDP):
+
+  | WEO code | Panel column | Meaning |
+  |---|---|---|
+  | `GGXWDG_NGDP` | `weo_gov_debt_gdp` | General government gross debt |
+  | `GGXCNL_NGDP` | `weo_fiscal_balance_gdp` | General government net lending (+) / borrowing (−) |
+  | `GGR_NGDP` | `weo_gov_revenue_gdp` | General government revenue |
+  | `GGX_NGDP` | `weo_gov_expenditure_gdp` | General government total expenditure |
+
+- **Value cleaning (in staging):** WEO writes some numbers with a thousands separator (`1,234.5`) and missing values as `n/a` or `--`. Commas are removed and anything that is not a number becomes null.
+- **Estimates and projections:** for each country and series, the column `Estimates Start After` gives the last year of actual data (for example 2024 for Afghanistan, 2022 for Albania). Later values are IMF estimates or projections. In the April 2025 edition, **2025 is a projection for every country**. This is flagged by `weo_is_estimate` (see `definitions.md`). Past values are also revised in each edition, so they are not what was known at the time.
+- **Country matching:** the WEO `ISO` code is used as ISO3, except Kosovo, which WEO codes as `UVK` and is mapped to `XKX`. West Bank and Gaza (`WBG`), territories and microstates do not match the panel. WEO has no Czechoslovakia series (`CSK` 1990–1992 missing), and the IMF does not cover some non-member countries (for example North Korea and Cuba).
