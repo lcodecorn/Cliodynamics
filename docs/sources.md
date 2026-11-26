@@ -103,3 +103,19 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **Used in:** `ingestion/load_wpp.py` → `RAW.RAW_WPP_POPULATION_BY_AGE` and `RAW.RAW_WPP_DEMOGRAPHIC_INDICATORS` (countries/areas only, regions and income groups removed, years 1989 to 2025) → `stg_wpp__country_year` → `fct_country_year_panel`
 - **Estimates and projections:** in WPP 2024, **values up to 2023 are estimates; values from 2024 on are projections** (medium variant) made in 2024, not observed data. In the panel, this concerns 2024 and 2025 and is flagged by `wpp_is_projection` (see `definitions.md`). The estimates themselves are revised in each WPP revision, so past values are not what was known at the time (relevant for strict real-time forecasting).
 - **Country matching:** `ISO3_code` is used as ISO3. Territories and microstates do not match the panel. WPP has no Czechoslovakia series (Czechia and Slovakia are reported separately back in time), so `CSK` 1990–1992 has missing WPP values. Unlike WDI, WPP covers Taiwan.
+
+## Ethnic Power Relations (EPR Core)
+
+- **Citation:**
+  - Vogt, Manuel, Nils-Christian Bormann, Seraina Rüegger, Lars-Erik Cederman, Philipp Hunziker & Luc Girardin. 2015. "Integrating Data on Ethnicity, Geography, and Conflict: The Ethnic Power Relations Data Set Family." *Journal of Conflict Resolution* 59(7): 1327–1342. https://doi.org/10.1177/0022002715591215
+  - Cederman, Lars-Erik, Andreas Wimmer & Brian Min. 2010. "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1): 87–119. https://doi.org/10.1017/S0043887109990219
+  - (TODO: check both against the citation guidance on the EPR page.)
+- **Provider:** International Conflict Research (ICR), ETH Zurich, icr.ethz.ch/data/epr
+- **Version:** EPR Core 2021
+- **File:** `EPR-2021.csv`, 4,339 rows (one row per ethnic group and period), 181 states, coverage 1946 to 2021
+- **Downloaded:** 2026-11-26
+- **Local path:** `data/raw/epr/EPR-2021.csv` (not committed)
+- **Used in:** `ingestion/load_epr.py` → `RAW.RAW_EPR_CORE` (all columns as text) → `stg_epr__group_period` → `int_epr_country_year` → `fct_country_year_panel`
+- **Column renames:** the delivered columns `from`, `to` and `group` are reserved words in SQL, so the loader renames them to `from_year`, `to_year` and `group_name`. No other change is made to the file.
+- **Country matching:** EPR uses Gleditsch-Ward codes (`gwid`), so it joins to the panel directly on `gwcode`, without ISO3 matching. EPR states that are not in the panel (ended before 1990 or not in the GW main list) are dropped by the join to the spine.
+- **Carry-forward after the last EPR year:** EPR Core 2021 ends in 2021. For 2022 to the last panel year, `int_epr_country_year` reuses each country's groups and statuses as they were in 2021 (the join uses `least(year, last EPR year)`). These country-years are flagged by `epr_is_carried_forward` (see `definitions.md`). Ethnic power configurations change slowly, but any change after 2021 (for example after a coup) is not captured until a newer EPR version is loaded.

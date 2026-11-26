@@ -17,3 +17,16 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [gwcode, year]
+            
+  - name: int_epr_country_year
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gwcode, year]
+    columns:
+      - name: epr_excluded_pop_share
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1

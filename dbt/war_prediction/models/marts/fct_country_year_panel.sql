@@ -22,6 +22,10 @@ wpp as (
     select * from {{ ref('stg_wpp__country_year') }}
 ),
 
+epr as (
+    select * from {{ ref('int_epr_country_year') }}
+),
+
 history as (
     select * from {{ ref('int_conflict_history') }}
 ),
@@ -75,7 +79,15 @@ joined as (
         p.wpp_fertility_rate,
         p.wpp_life_expectancy,
         p.wpp_net_migration_thousands,
-        p.wpp_is_projection
+        p.wpp_is_projection,
+        e.epr_n_relevant_groups,
+        e.epr_n_excluded_groups,
+        e.epr_excluded_pop_share,
+        e.epr_discriminated_pop_share,
+        e.epr_largest_excluded_group,
+        e.epr_monopoly_or_dominant,
+        e.epr_state_collapse,
+        e.epr_is_carried_forward
     from spine s
     join countries c
         on c.gwcode = s.gwcode
@@ -91,6 +103,9 @@ joined as (
     left join wpp p
         on p.iso3 = s.iso3
        and p.year = s.year
+    left join epr e
+        on e.gwcode = s.gwcode
+       and e.year = s.year
     left join history h
         on h.iso3 = s.iso3
        and h.year = s.year

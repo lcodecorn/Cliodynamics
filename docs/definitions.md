@@ -171,3 +171,46 @@ Built in `stg_wpp__country_year` from WPP 2024 (see `sources.md`) and joined int
 | `wpp_fertility_rate` | Total fertility rate, live births per woman |
 | `wpp_life_expectancy` | Life expectancy at birth, both sexes, years |
 | `wpp_net_migration_thousands` | Net number of migrants, thousands |
+
+## Ethnic exclusion features (EPR)
+
+Built in `int_epr_country_year` from EPR Core (see `sources.md`) and joined into `fct_country_year_panel` on `gwcode` and year. EPR records each politically relevant ethnic group, its share of the country's population (`group_size`, 0 to 1) and its access to executive power (`status`), by period. The periods are expanded to one row per group and year, then aggregated to the country-year.
+
+### What "excluded" means
+
+**A group is excluded if its status is `POWERLESS`, `DISCRIMINATED` or `SELF-EXCLUSION`**, following Cederman, Wimmer & Min (2010):
+
+| Status | Group | Meaning |
+|---|---|---|
+| `MONOPOLY` | Included | Rules alone, other groups excluded |
+| `DOMINANT` | Included | Holds most power, others have token representation |
+| `SENIOR PARTNER` | Included | Leading partner in a power-sharing arrangement |
+| `JUNIOR PARTNER` | Included | Minor partner in a power-sharing arrangement |
+| `POWERLESS` | **Excluded** | Not represented in executive power, but not explicitly discriminated |
+| `DISCRIMINATED` | **Excluded** | Actively and intentionally barred from power |
+| `SELF-EXCLUSION` | **Excluded** | Has excluded itself from central power (for example by controlling a separatist region) |
+| `IRRELEVANT` | Neither | Ethnicity is not politically relevant for this group |
+| `STATE COLLAPSE` | Neither | No functioning central government |
+
+### The features
+
+| Column | Definition |
+|---|---|
+| `epr_n_relevant_groups` | Number of groups whose status is not `IRRELEVANT` |
+| `epr_n_excluded_groups` | Number of excluded groups |
+| `epr_excluded_pop_share` | Sum of `group_size` over excluded groups: share of the population that is politically excluded (0 to 1) |
+| `epr_discriminated_pop_share` | Sum of `group_size` over `DISCRIMINATED` groups only (the most severe form of exclusion) |
+| `epr_largest_excluded_group` | `group_size` of the largest excluded group (0 if none). Large excluded groups have more capacity to mobilize than many small ones |
+| `epr_monopoly_or_dominant` | True if any group has `MONOPOLY` or `DOMINANT` status (no power sharing at the top) |
+| `epr_state_collapse` | True if EPR codes the country as in state collapse |
+
+- In a country where all groups are `IRRELEVANT`, the counts and shares are **0**, not null: EPR has data for the country, and no group is excluded.
+- A country-year with **no EPR rows at all** has null values. This is real missingness, kept as null.
+
+### `epr_is_carried_forward`
+
+**True if the EPR values for that country-year are copied from the last EPR year (2021) rather than observed.** In EPR Core 2021 this is the case for 2022 to 2025.
+
+- The flag applies to all `epr_` columns in the row.
+- It lets the modeling phase treat these years explicitly, as with `wpp_is_projection`. Carried-forward values miss any change in ethnic power after 2021.
+- When a newer EPR version is loaded, the carry-forward automatically starts after its last year.

@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: epr
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_epr_core
+        description: EPR Core, one row per ethnic group and period. from/to/group renamed to from_year/to_year/group_name.
