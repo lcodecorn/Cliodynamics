@@ -261,3 +261,44 @@ Built in `stg_weo__country_year` from the IMF World Economic Outlook (see `sourc
 - The flag is set per row: if any of the four series is estimated, the whole row is flagged.
 - **Why it matters:** projections are IMF forecasts. Using them as features would let the model learn partly from the IMF's own view of the future, which is a form of leakage. In the April 2025 edition, all 2025 values are projections, and many 2023–2024 values are estimates.
 - As with `wpp_is_projection` and `epr_is_carried_forward`, the flag lets the modeling phase decide explicitly how to treat these rows.
+
+## Cliodynamic indices
+
+Built in `int_cliodynamic_indices` and joined into `fct_country_year_panel` on `gwcode` and year. They are inspired by the Political Stress Index of Turchin's structural-demographic theory (Turchin 2003, *Historical Dynamics*; Goldstone 1991), where political instability results from three interacting pressures:
+
+**PSI = MMP × EMP × SFD**
+
+### Components
+
+Every component is oriented so that **a higher value means more pressure**.
+
+| Index | Turchin's idea | Component | Panel source | Orientation |
+|---|---|---|---|---|
+| `clio_mmp` Mass Mobilization Potential | Falling relative wages, urbanization, large young cohorts | Low share of income going to the bottom 50% | `wid_bottom50_income_share` | Lower share = more pressure |
+| | | Urban population share | `wdi_urban_share` | As is |
+| | | Youth bulge, 15–29 as share of 15+ | `wpp_youth_bulge_15_29` | As is |
+| `clio_emp` Elite Mobilization Potential | More elite aspirants than elite positions; intra-elite competition | Graduates relative to the economy (see below) | `wdi_tertiary_enrollment`, `wdi_gdp_pc_const_usd` | As is |
+| | | Youth unemployment | `wdi_youth_unemployment` | As is |
+| | | Top 1% income share | `wid_top1_income_share` | As is |
+| | | Population share of excluded ethnic groups (counter-elites) | `epr_excluded_pop_share` | As is |
+| `clio_sfd` State Fiscal Distress | State debt and loss of trust in institutions | Government debt | `weo_gov_debt_gdp` | As is |
+| | | Fiscal deficit | `weo_fiscal_balance_gdp` | Inverted (deficit = more pressure) |
+| | | Low government revenue | `weo_gov_revenue_gdp` | Inverted |
+| | | Political corruption (proxy for distrust) | `vdem_political_corruption` | As is |
+
+**Graduates relative to the economy** (`tertiary_excess`): the country's percentile rank in tertiary enrollment minus its percentile rank in GDP per capita, in the same year. Positive values mean more graduates than the country's income level would suggest. Raw enrollment is not used because it mostly measures development: richer countries have both more graduates and less conflict.
+
+### Calculation
+
+1. **Percentile rank within the year.** Each component is converted to its cumulative rank (`cume_dist`, 0 to 1) among all panel countries with a value in the same year. 1 = the most pressure that year. This puts components with different units on one scale, and **uses only same-year data**, so no information from later years enters the index.
+2. **Sub-index = geometric mean** of the available component ranks, following Turchin's multiplicative logic (pressure is high only when all parts are high). At least 2 components must be present; otherwise the sub-index is null.
+3. **`clio_psi` = `clio_mmp` × `clio_emp` × `clio_sfd`**, null if any sub-index is null. All four indices lie between 0 and 1 (tested in dbt).
+
+The model also outputs `clio_mmp_n_components`, `clio_emp_n_components` and `clio_sfd_n_components` (number of components present), which are not joined into the panel.
+
+### Limits
+
+- **Levels, not dynamics.** Turchin's theory describes pressures building up *within* a society over time. These indices compare *levels across countries* in the same year. Some components (urban share, tertiary enrollment) behave differently across countries than over time, which weakens the indices (see `notebooks/03_cliodynamic_indices.ipynb`).
+- **Relative, not absolute.** A rank says a country is under more pressure than others that year, not that pressure is high in absolute terms. If all countries worsen together, ranks do not change.
+- **Proxies.** Elite overproduction and distrust in institutions have no direct measure in the panel; the components above are approximations.
+- `clio_sfd` and `clio_psi` are missing when the WEO fiscal data is missing (about 10% of country-years).

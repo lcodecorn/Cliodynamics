@@ -40,6 +40,7 @@ select
         when startswith(variable, 'epr_')  then 'EPR'
         when startswith(variable, 'wid_')  then 'WID'
         when startswith(variable, 'weo_')  then 'IMF WEO'
+        when startswith(variable, 'clio_') then 'Cliodynamic indices'
         when variable in ('n_land_neighbors', 'n_neighbors_in_conflict',
                           'any_neighbor_in_conflict', 'share_neighbors_in_conflict') then 'COW contiguity'
         else 'UCDP'

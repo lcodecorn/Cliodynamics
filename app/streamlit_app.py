@@ -26,6 +26,7 @@ SEQUENTIAL = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", 
 MUTED = "#898781"
 
 INDICATORS = {
+    "Political Stress Index (cliodynamic, 0–1)": "clio_psi",
     "Youth bulge (15–24 as share of 15+)": "wpp_youth_bulge_15_24",
     "Excluded population share (EPR)": "epr_excluded_pop_share",
     "Electoral democracy (V-Dem, 0–1)": "vdem_electoral_democracy",

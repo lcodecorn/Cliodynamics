@@ -42,6 +42,10 @@ neighbors as (
     select * from {{ ref('int_neighbor_conflict') }}
 ),
 
+clio as (
+    select * from {{ ref('int_cliodynamic_indices') }}
+),
+
 joined as (
     select
         s.iso3,
@@ -104,7 +108,11 @@ joined as (
         wo.weo_fiscal_balance_gdp,
         wo.weo_gov_revenue_gdp,
         wo.weo_gov_expenditure_gdp,
-        wo.weo_is_estimate
+        wo.weo_is_estimate,
+        cl.clio_mmp,
+        cl.clio_emp,
+        cl.clio_sfd,
+        cl.clio_psi
     from spine s
     join countries c
         on c.gwcode = s.gwcode
@@ -135,6 +143,9 @@ joined as (
     left join weo wo
         on wo.iso3 = s.iso3
        and wo.year = s.year
+    left join clio cl
+        on cl.gwcode = s.gwcode
+       and cl.year = s.year
 )
 
 select
