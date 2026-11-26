@@ -1,8 +1,31 @@
 .env
 *.p8
+*.pem
+
+# Raw and processed data (download from the providers, see docs/sources.md)
 data/
+
+# Python
 .venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# dbtq
 dbt/**/target/
 dbt/**/dbt_packages/
 dbt/**/logs/
+
+# Logs
 logs/
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+.gitignore
+
+# Local-only files (kept on this machine, not published)
+Instruction.md
+make_key.py

@@ -1,7 +1,7 @@
 [project]
 name = "cliodynamics"
 version = "0.1.0"
-description = "Add your description here"
+description = "Country-year panel of structural and conflict data in Snowflake + dbt, for forecasting civil armed conflict onset"
 readme = "README.md"
 authors = [
     { name = "LeoS", email = "<sourisleo0@gmail.com>" }

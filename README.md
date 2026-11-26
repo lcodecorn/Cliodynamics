@@ -1,0 +1,289 @@
+# Cliodynamics: forecasting civil armed conflict
+
+A cliodynamics-inspired data project that builds a **country-year panel** of conflict history and structural indicators in **Snowflake** with **dbt**. The panel is the foundation for a model that predicts the **onset of civil armed conflict one year ahead**.
+
+The structural features follow Peter Turchin's *structural-demographic theory*. In that theory, political instability grows out of three interacting pressures:
+
+- **Mass mobilization potential**: popular immiseration, urbanization and youth bulges
+- **Elite mobilization potential**: elite overproduction and intra-elite competition
+- **State fiscal distress**: debt, deficits and weak revenue
+
+These are combined into a **Political Stress Index (PSI)**, and its predictive signal is tested against the raw variables.
+
+---
+
+## At a glance
+
+| | |
+|---|---|
+| **Unit of analysis** | Country-year |
+| **Coverage** | 176 states (Gleditsch-Ward list), 1990 to 2025 |
+| **Target** | Onset of civil armed conflict in *t+1* (UCDP/PRIO, at least 25 battle-related deaths a year), using only data available in *t* |
+| **Features** | About 60 columns: conflict history, neighbors in conflict, democracy and governance, economy, demography, ethnic exclusion, inequality, public finances, and cliodynamic indices |
+| **Stack** | Python (uv) · Snowflake · dbt Core · Jupyter · Streamlit |
+| **Status** | Data panel, exploratory analysis and cliodynamic indices are done. Modeling is next. |
+
+---
+
+## Architecture
+
+```
+ Raw files from providers          Python loaders              Snowflake (database WAR_PREDICTION)
+ (data/raw/, not committed)        (ingestion/)
+ ┌─────────────────────────┐      ┌───────────────────┐       ┌──────────────────────────────────────────┐
+ │ UCDP · V-Dem · WDI ·    │ ───▶ │ load_*.py         │ ───▶  │ RAW           one table per source       │
+ │ COW · WPP · EPR · WID · │      │ (pandas +         │       │   │                                      │
+ │ IMF WEO · GW list       │      │  write_pandas)    │       │   ▼  dbt                                 │
+ └─────────────────────────┘      └───────────────────┘       │ STAGING       typed, harmonized (views)  │
+             │                                                │   ▼                                      │
+             └── build_crosswalk.py ──▶ dbt seed ───────────▶ │ INTERMEDIATE  spine, history, neighbors, │
+                 (country_crosswalk.csv)                      │               EPR, cliodynamic indices   │
+                                                              │   ▼                                      │
+                                                              │ MARTS         fct_country_year_panel,    │
+                                                              │               dim_country, missingness   │
+                                                              └──────────────────────────────────────────┘
+                                                                            │
+                                                         ┌──────────────────┴──────────────────┐
+                                                         ▼                                     ▼
+                                                  notebooks/ (EDA)                  app/ (Streamlit explorer)
+```
+
+Every source is harmonized to one country universe, the **Gleditsch-Ward list of independent states**, through `dim_country`. UCDP uses GW codes, so this list defines the country identifiers of the prediction target. The existence rule, ISO3 mapping and edge cases (Yugoslavia/Serbia, Czechoslovakia, Kosovo, Sudan/South Sudan, etc.) are documented in [docs/definitions.md](docs/definitions.md).
+
+---
+
+## Data sources
+
+Raw data is **not included** in this repository. Each file must be downloaded from its provider (see the next section). Full citations, versions, exact file names and country-matching rules are in [docs/sources.md](docs/sources.md).
+
+| Domain | Source | Version used | Panel prefix |
+|---|---|---|---|
+| Country universe | Gleditsch & Ward, list of independent states | to 2017-12-31 | `dim_country` |
+| Conflict (target) | UCDP/PRIO Armed Conflict Dataset | 26.1 | `conflict_*`, `civil_war_t` |
+| Democracy and governance | V-Dem Country-Year | v16 | `vdem_*` |
+| Economy and society | World Bank WDI (bulk CSV) | 2026-11-21 | `wdi_*` |
+| Borders | COW Direct Contiguity | 3.2 | `n_land_neighbors`, `*_neighbors_in_conflict` |
+| Demography | UN World Population Prospects | 2024, medium variant | `wpp_*` |
+| Ethnic exclusion | Ethnic Power Relations (EPR Core) | 2021 | `epr_*` |
+| Inequality | World Inequality Database | 2026-11-26 | `wid_*` |
+| Public finances | IMF World Economic Outlook | April 2025 | `weo_*` |
+
+**Flags for non-observed values.** Some values are projections, estimates or carried forward rather than observed: `wpp_is_projection`, `weo_is_estimate`, `epr_is_carried_forward` and `is_carried_forward` for borders. Each is flagged, so the modeling phase can decide how to treat them and avoid leaking a provider's own forecast into the model.
+
+---
+
+## Repository layout
+
+```
+.
+├── app/
+│   └── streamlit_app.py          Conflict history explorer (map, trends, country profiles)
+├── dbt/war_prediction/           dbt project
+│   ├── macros/                   cliodynamic_index, cow_to_gw, schema naming, feature lists
+│   ├── models/
+│   │   ├── staging/<source>/     one folder per source: sources.yml, models.yml, stg_*.sql
+│   │   ├── intermediate/         country-year spine, conflict history, neighbors, EPR, indices
+│   │   └── marts/                fct_country_year_panel, dim_country, missingness marts
+│   ├── seeds/                    country_crosswalk.csv (generated by ingestion/build_crosswalk.py)
+│   └── tests/                    custom data tests
+├── docs/
+│   ├── definitions.md            definitions of every target, feature and index
+│   ├── sources.md                citations, versions, files and matching rules for each source
+│   └── data_quality.md           missingness report
+├── ingestion/
+│   ├── sf.py                     Snowflake helpers: connect, load_df, query_df
+│   ├── test_connection.py        connection smoke test
+│   ├── build_crosswalk.py        GW list → country crosswalk seed
+│   └── load_<source>.py          one loader per source → RAW schema
+├── notebooks/                    each notebook is self-contained (its first code cell
+│   │                             loads the panel and sets the chart style)
+│   ├── 01_conflict_overview.ipynb
+│   ├── 02_features_vs_onset.ipynb
+│   └── 03_cliodynamic_indices.ipynb
+├── pyproject.toml / uv.lock      Python environment
+└── .env.example                  template for Snowflake credentials
+```
+
+---
+
+## Getting started
+
+### 1. Prerequisites
+
+- Python 3.13 and [uv](https://docs.astral.sh/uv/)
+- A Snowflake account. The project was built on a trial account with an X-Small warehouse set to auto-suspend after 60 seconds.
+
+### 2. Python environment
+
+```bash
+uv sync
+```
+
+### 3. Snowflake authentication (key pair)
+
+The project uses key-pair authentication. No password is stored anywhere.
+
+Generate an RSA key pair outside the repository, for example in `~/.ssh`:
+
+```bash
+openssl genrsa 2048 | openssl pkcs8 -topk8 -inform PEM -out ~/.ssh/rsa_key.p8 -nocrypt   # private key
+openssl rsa -in ~/.ssh/rsa_key.p8 -pubout -out ~/.ssh/rsa_key.pub                          # public key
+```
+
+Register the public key with your Snowflake user. Paste the key body without the `BEGIN`/`END` lines:
+
+```sql
+alter user <your_user> set rsa_public_key = 'MIIBIjANBgkq...';
+```
+
+Create the database and schemas:
+
+```sql
+create database if not exists WAR_PREDICTION;
+create schema if not exists WAR_PREDICTION.RAW;
+create schema if not exists WAR_PREDICTION.STAGING;
+create schema if not exists WAR_PREDICTION.INTERMEDIATE;
+create schema if not exists WAR_PREDICTION.MARTS;
+```
+
+### 4. Credentials
+
+Copy the template and fill it in. `.env` is git-ignored.
+
+```bash
+cp .env.example .env
+uv run python ingestion/test_connection.py   # prints current user, role, warehouse, database
+```
+
+dbt reads the same variables. Create `~/.dbt/profiles.yml`, which lives outside the repository:
+
+```yaml
+war_prediction:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE') }}"
+      schema: STAGING
+      threads: 4
+```
+
+dbt does not read `.env` by itself. Export the variables in your shell before running dbt, or use a tool such as `uv run --env-file .env dbt ...`.
+
+### 5. Download the raw data
+
+Place each file at the path its loader expects. Provider links and exact file names are in [docs/sources.md](docs/sources.md).
+
+| Path | File(s) |
+|---|---|
+| `data/raw/gw/` | `iisystem.dat` |
+| `data/raw/ucdp/` | `UcdpPrioConflict_v26_1.csv` |
+| `data/raw/vdem/` | `V-Dem-CY-Full+Others-v16.csv` |
+| `data/raw/wdi/` | `WDICSV.csv`, `WDICountry.csv` (bulk CSV zip) |
+| `data/raw/cow/` | `contdird.csv` |
+| `data/raw/wpp/` | `WPP2024_PopulationByAge5GroupSex_Medium.csv.gz`, `WPP2024_Demographic_Indicators_Medium.csv.gz` |
+| `data/raw/epr/` | `EPR-2021.csv` |
+| `data/raw/wid/wid_all_data/` | `WID_data_*.csv`, `WID_countries.csv` (full bulk download) |
+| `data/raw/weo/` | `weoapr2025all.xls` (tab-separated UTF-16 text, despite the extension) |
+
+To use a newer version, update the `VERSION` / `EDITION` / `SRC` constants at the top of the loader. Also check the year cutoffs described in [docs/sources.md](docs/sources.md).
+
+### 6. Load into Snowflake
+
+```bash
+uv run python ingestion/build_crosswalk.py      # regenerates the dbt seed (already committed)
+uv run python ingestion/load_ucdp_acd.py
+uv run python ingestion/load_vdem.py
+uv run python ingestion/load_wdi.py
+uv run python ingestion/load_cow_contiguity.py
+uv run python ingestion/load_wpp.py
+uv run python ingestion/load_epr.py
+uv run python ingestion/load_wid.py
+uv run python ingestion/load_weo.py
+```
+
+Each loader writes one `RAW.RAW_*` table, all columns as text, plus `_SOURCE_VERSION` and `_LOADED_AT` columns for lineage.
+
+### 7. Build the panel with dbt
+
+```bash
+cd dbt/war_prediction
+dbt deps          # installs dbt_utils
+dbt build         # seeds, models and tests
+dbt docs generate && dbt docs serve   # optional: lineage graph and column docs
+```
+
+### 8. Explore
+
+```bash
+uv run jupyter lab notebooks/                    # or open the notebooks in VS Code
+uv run streamlit run app/streamlit_app.py        # run from the project root
+```
+
+The notebooks cache the panel in `data/processed/panel.parquet`. After a new `dbt build`, call `load_panel(refresh=True)` in the notebook's first code cell to reload it from Snowflake. Run the notebooks from anywhere inside the project: each one finds the project root by looking for `pyproject.toml`.
+
+---
+
+## Targets
+
+| Column | Meaning |
+|---|---|
+| `conflict_t` | 1 if the country has a civil armed conflict (UCDP type 3 or 4, at least 25 battle deaths) in year *t* |
+| `conflict_incidence_t1` | `conflict_t` in year *t+1*. Null when the outcome is not yet known. |
+| `conflict_onset_t1` | 1 = peace in *t*, conflict in *t+1*; 0 = peace in both years; **null if already in conflict in *t*** (not at risk) |
+
+Every feature is measured in year *t*, so the panel can be used to forecast *t+1* without leakage. Full definitions are in [docs/definitions.md](docs/definitions.md).
+
+## Cliodynamic indices
+
+| Index | Components (oriented so that higher = more pressure) |
+|---|---|
+| `clio_mmp` Mass Mobilization Potential | low bottom-50% income share, urban share, youth bulge |
+| `clio_emp` Elite Mobilization Potential | tertiary enrollment relative to income level, youth unemployment, top-1% income share, excluded ethnic population |
+| `clio_sfd` State Fiscal Distress | government debt, fiscal deficit, low revenue, political corruption |
+| `clio_psi` Political Stress Index | `clio_mmp × clio_emp × clio_sfd` |
+
+Each component is converted to a percentile rank within its year, so only same-year data is used. Each sub-index is the geometric mean of its component ranks. A **dynamic** version (`clio_dyn_*`) measures how fast pressure is rising compared with the country's own previous 5 years.
+
+---
+
+## Findings so far
+
+From [notebooks/01–03](notebooks/). See [docs/data_quality.md](docs/data_quality.md) for coverage.
+
+- **Onsets are rare**, as expected for this kind of event. Accuracy is therefore meaningless, and the project uses PR-AUC and calibration instead.
+- **Conflict history is the strongest predictor.** In a logistic regression with a strict temporal split (train 1990–2010, test 2011–2024, 54 test onsets), conflict history alone reaches a **PR-AUC of 0.28**.
+- **The level PSI carries a moderate signal.** The onset rate rises from 1.1% in the lowest PSI quintile to 4.0% in the highest (ROC-AUC 0.61). Several of its own components do better on their own, however: youth bulge (0.72) and political corruption (0.71).
+- **The dynamic PSI has no signal one year ahead** (AUC 0.49). Turchin's theory describes pressures that build over decades. The exact year of an onset depends on short-term triggers that the panel does not capture.
+- **Missing data is not random.** Countries in conflict (Somalia, Afghanistan, Syria, South Sudan…) are among the least covered. Missingness is therefore kept and flagged, not silently imputed.
+
+---
+
+## Roadmap
+
+- [x] **Phase 0–1**: setup, country crosswalk, first panel (UCDP, V-Dem, WDI)
+- [x] **Phase 2**: target engineering and conflict history features
+- [x] **Phase 3**: structural data (COW, WPP, EPR, WID, IMF WEO) and missingness marts
+- [x] **Phase 4**: exploratory analysis and first Streamlit page
+- [x] **Phase 5**: cliodynamic indices (level and dynamic)
+- [ ] **Phase 6**: modeling. Strict temporal split, baselines ("conflict last year", logistic regression), random forest / LightGBM, PR-AUC, calibration, SHAP, comparison with VIEWS forecasts.
+- [ ] **Phase 7**: Streamlit risk map with country profiles and feature contributions, and a write-up.
+- [ ] Extensions: longer horizon (onset within 5 years), interstate dyad-years, country-month data, a PSI deep dive for France
+
+---
+
+## Data licensing and citation
+
+This repository contains **code and documentation only**. All data belongs to its providers and is subject to their terms. If you use the data, cite each source as listed in [docs/sources.md](docs/sources.md). The committed seed `country_crosswalk.csv` is derived from the Gleditsch-Ward list and the UN M49 classification.
+
+## References
+
+- Turchin, P. (2003). *Historical Dynamics: Why States Rise and Fall*. Princeton University Press.
+- Goldstone, J. A. (1991). *Revolution and Rebellion in the Early Modern World*. University of California Press.
+- Urdal, H. (2006). "A Clash of Generations? Youth Bulges and Political Violence." *International Studies Quarterly* 50(3).
+- Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).
