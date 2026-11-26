@@ -294,11 +294,22 @@ Every component is oriented so that **a higher value means more pressure**.
 2. **Sub-index = geometric mean** of the available component ranks, following Turchin's multiplicative logic (pressure is high only when all parts are high). At least 2 components must be present; otherwise the sub-index is null.
 3. **`clio_psi` = `clio_mmp` × `clio_emp` × `clio_sfd`**, null if any sub-index is null. All four indices lie between 0 and 1 (tested in dbt).
 
-The model also outputs `clio_mmp_n_components`, `clio_emp_n_components` and `clio_sfd_n_components` (number of components present), which are not joined into the panel.
+The components are built once in `int_cliodynamic_components` (one row per country, year and component, with the oriented value `pressure`). Ranking and combination are done by the macro `cliodynamic_index`, shared by the level and dynamic versions.
+
+### Dynamic version
+
+`clio_dyn_mmp`, `clio_dyn_emp`, `clio_dyn_sfd` and `clio_dyn_psi` (model `int_cliodynamic_indices_dynamic`) measure **how fast pressure is rising in a country compared with its own recent past**, which is closer to Turchin's theory than comparing levels across countries.
+
+1. Each oriented component is replaced by its **change**: the value in year t minus the country's average over years t−5 to t−1 (window by `iso3`, so Yugoslavia and Serbia form one series). At least 3 past values are required; otherwise the change is null. A positive change means pressure is rising.
+2. The changes then go through the same steps as the level version: percentile rank within the year, geometric mean per sub-index (at least 2 components), PSI = product.
+
+Only past and same-year data is used. Because the panel starts in 1990, the dynamic indices start in **1993**, and they are present for 81–92% of country-years.
 
 ### Limits
 
-- **Levels, not dynamics.** Turchin's theory describes pressures building up *within* a society over time. These indices compare *levels across countries* in the same year. Some components (urban share, tertiary enrollment) behave differently across countries than over time, which weakens the indices (see `notebooks/03_cliodynamic_indices.ipynb`).
+- **Levels across countries.** The level indices compare countries with each other in the same year. Some components (urban share, tertiary enrollment) mostly measure development across countries, which weakens the level indices.
+- **Dynamics over a short window.** The dynamic indices look at changes over 5 years, while Turchin's theory describes pressures building over decades. Several components are smoothed or modeled series (WPP, WID, ILO modeled unemployment), so their year-to-year changes are partly statistical artifacts.
+- **Results:** see `notebooks/03_cliodynamic_indices.ipynb`. The level PSI has a moderate signal for onset one year ahead (AUC 0.61); the dynamic PSI has none (0.49). Neither beats its best raw components.
 - **Relative, not absolute.** A rank says a country is under more pressure than others that year, not that pressure is high in absolute terms. If all countries worsen together, ranks do not change.
 - **Proxies.** Elite overproduction and distrust in institutions have no direct measure in the panel; the components above are approximations.
 - `clio_sfd` and `clio_psi` are missing when the WEO fiscal data is missing (about 10% of country-years).

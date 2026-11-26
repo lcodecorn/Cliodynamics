@@ -46,6 +46,10 @@ clio as (
     select * from {{ ref('int_cliodynamic_indices') }}
 ),
 
+clio_dyn as (
+    select * from {{ ref('int_cliodynamic_indices_dynamic') }}
+),
+
 joined as (
     select
         s.iso3,
@@ -112,7 +116,11 @@ joined as (
         cl.clio_mmp,
         cl.clio_emp,
         cl.clio_sfd,
-        cl.clio_psi
+        cl.clio_psi,
+        cd.clio_dyn_mmp,
+        cd.clio_dyn_emp,
+        cd.clio_dyn_sfd,
+        cd.clio_dyn_psi
     from spine s
     join countries c
         on c.gwcode = s.gwcode
@@ -146,6 +154,9 @@ joined as (
     left join clio cl
         on cl.gwcode = s.gwcode
        and cl.year = s.year
+    left join clio_dyn cd
+        on cd.gwcode = s.gwcode
+       and cd.year = s.year
 )
 
 select

@@ -50,3 +50,24 @@ models:
               arguments:
                 min_value: 0
                 max_value: 1
+
+  - name: int_cliodynamic_components
+    description: Oriented components of the cliodynamic indices, one row per country, year and component (higher = more pressure).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gwcode, year, component]
+
+  - name: int_cliodynamic_indices_dynamic
+    description: Dynamic cliodynamic indices. Each component is its change versus the country's own average of the previous 5 years, then ranked within the year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [gwcode, year]
+    columns:
+      - name: clio_dyn_psi
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
