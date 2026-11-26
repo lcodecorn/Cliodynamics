@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: wid
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_wid_inequality
+        description: WID income and wealth shares, long format, countries only, 1989 on. iso3 added by the loader from the ISO2 code.

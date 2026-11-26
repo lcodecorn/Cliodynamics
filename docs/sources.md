@@ -119,3 +119,21 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **Column renames:** the delivered columns `from`, `to` and `group` are reserved words in SQL, so the loader renames them to `from_year`, `to_year` and `group_name`. No other change is made to the file.
 - **Country matching:** EPR uses Gleditsch-Ward codes (`gwid`), so it joins to the panel directly on `gwcode`, without ISO3 matching. EPR states that are not in the panel (ended before 1990 or not in the GW main list) are dropped by the join to the spine.
 - **Carry-forward after the last EPR year:** EPR Core 2021 ends in 2021. For 2022 to the last panel year, `int_epr_country_year` reuses each country's groups and statuses as they were in 2021 (the join uses `least(year, last EPR year)`). These country-years are flagged by `epr_is_carried_forward` (see `definitions.md`). Ethnic power configurations change slowly, but any change after 2021 (for example after a coup) is not captured until a newer EPR version is loaded.
+
+## World Inequality Database (WID)
+
+- **Citation:** World Inequality Database (WID), https://wid.world, bulk download of 2026-11-26. (TODO: check the exact citation requested in the WID terms of use or the `README.md` of the download.)
+- **Provider:** World Inequality Lab, Paris School of Economics, wid.world (Data → Download, full dataset)
+- **Version:** bulk download of 2026-11-26 (WID has no version number; the download date identifies the release)
+- **Files:** one file per country or region, `WID_data_XX.csv` (semicolon-separated; columns `country`, `variable`, `percentile`, `year`, `value`, `age`, `pop`), plus `WID_countries.csv` and `README.md`. 696 files in total.
+- **Downloaded:** 2026-11-26
+- **Local path:** `data/raw/wid/wid_all_data/` (not committed)
+- **Used in:** `ingestion/load_wid.py` → `RAW.RAW_WID_INEQUALITY` (long format: `country_iso2`, `iso3`, `variable`, `percentile`, `year`, `value`, years 1989 onward) → `stg_wid__country_year` → `fct_country_year_panel`
+- **Series used:** `sptinc992j` (pre-tax national income share) for percentiles `p90p100`, `p99p100` and `p0p50`; `shweal992j` (net personal wealth share) for `p90p100`. `992j` = adults aged 20 and over, income or wealth split equally between spouses (WID's standard series).
+- **Changes made by the loader:**
+  - Only country files are read: sub-national files (for example `WID_data_US-CA.csv`) are skipped.
+  - The ISO2 code is taken from the file name, not from the `country` column, because pandas reads Namibia's code `NA` as a missing value.
+  - An `iso3` column is added, converted from ISO2 with `country_converter`. WID regional codes (for example `QB`, `XF`, `OA`) have no ISO3 and are dropped.
+- **Country matching:** `iso3` is joined to the panel. Territories and microstates do not match. WID has no Czechoslovakia series, so `CSK` 1990–1992 has missing values.
+- **Data quality:** for countries without tax or survey data, WID values are estimated by WID from regional patterns and other countries. Coverage is therefore wide, but the reliability of the values varies a lot between countries.
+- **No carry-forward:** years after the last WID year are left null (see `definitions.md`).

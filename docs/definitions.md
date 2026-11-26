@@ -214,3 +214,26 @@ Built in `int_epr_country_year` from EPR Core (see `sources.md`) and joined into
 - The flag applies to all `epr_` columns in the row.
 - It lets the modeling phase treat these years explicitly, as with `wpp_is_projection`. Carried-forward values miss any change in ethnic power after 2021.
 - When a newer EPR version is loaded, the carry-forward automatically starts after its last year.
+
+## Inequality features (WID)
+
+Built in `stg_wid__country_year` from the World Inequality Database (see `sources.md`) and joined into `fct_country_year_panel` on `iso3` and year. All values are shares between 0 and 1.
+
+| Column | WID series | Definition |
+|---|---|---|
+| `wid_top10_income_share` | `sptinc992j`, `p90p100` | Share of pre-tax national income received by the top 10% of adults |
+| `wid_top1_income_share` | `sptinc992j`, `p99p100` | Share received by the top 1% |
+| `wid_bottom50_income_share` | `sptinc992j`, `p0p50` | Share received by the bottom 50% |
+| `wid_top10_wealth_share` | `shweal992j`, `p90p100` | Share of net personal wealth held by the top 10% |
+
+- **Population:** adults aged 20 and over, with income or wealth split equally between spouses (WID code `992j`).
+- **Pre-tax income:** income before taxes and transfers, but after pensions and unemployment insurance. It measures how unequal the market economy is, before redistribution.
+- The top 10% and bottom 50% shares do not add up to 1: the middle 40% is not included.
+- **Link to the theory:** the top shares measure elite wealth concentration, and the bottom 50% share measures popular immiseration, two drivers in Turchin's structural-demographic theory.
+
+### Missing years are not carried forward
+
+Unlike EPR, WID values are **not** carried forward after the last WID year. They stay null.
+
+- Recent WID years are often extrapolated by WID and revised in later releases, so copying them forward would stack one estimate on another.
+- Leaving them null keeps the gap visible in the missingness mart and lets the modeling phase decide how to handle it.

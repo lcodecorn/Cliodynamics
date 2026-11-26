@@ -26,6 +26,10 @@ epr as (
     select * from {{ ref('int_epr_country_year') }}
 ),
 
+wid as (
+    select * from {{ ref('stg_wid__country_year') }}
+),
+
 history as (
     select * from {{ ref('int_conflict_history') }}
 ),
@@ -87,7 +91,11 @@ joined as (
         e.epr_largest_excluded_group,
         e.epr_monopoly_or_dominant,
         e.epr_state_collapse,
-        e.epr_is_carried_forward
+        e.epr_is_carried_forward,
+        wi.wid_top10_income_share,
+        wi.wid_top1_income_share,
+        wi.wid_bottom50_income_share,
+        wi.wid_top10_wealth_share
     from spine s
     join countries c
         on c.gwcode = s.gwcode
@@ -106,6 +114,9 @@ joined as (
     left join epr e
         on e.gwcode = s.gwcode
        and e.year = s.year
+    left join wid wi
+        on wi.iso3 = s.iso3
+       and wi.year = s.year
     left join history h
         on h.iso3 = s.iso3
        and h.year = s.year
