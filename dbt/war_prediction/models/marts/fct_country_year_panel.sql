@@ -18,6 +18,10 @@ wdi as (
     select * from {{ ref('stg_wdi__country_year') }}
 ),
 
+wpp as (
+    select * from {{ ref('stg_wpp__country_year') }}
+),
+
 history as (
     select * from {{ ref('int_conflict_history') }}
 ),
@@ -63,7 +67,15 @@ joined as (
         w.wdi_infant_mortality,
         w.wdi_tertiary_enrollment,
         w.wdi_tax_revenue_gdp,
-        w.wdi_military_exp_gdp
+        w.wdi_military_exp_gdp,
+        p.wpp_youth_bulge_15_24,
+        p.wpp_youth_bulge_15_29,
+        p.wpp_median_age,
+        p.wpp_pop_growth,
+        p.wpp_fertility_rate,
+        p.wpp_life_expectancy,
+        p.wpp_net_migration_thousands,
+        p.wpp_is_projection
     from spine s
     join countries c
         on c.gwcode = s.gwcode
@@ -76,6 +88,9 @@ joined as (
     left join wdi w
         on w.iso3 = s.iso3
        and w.year = s.year
+    left join wpp p
+        on p.iso3 = s.iso3
+       and p.year = s.year
     left join history h
         on h.iso3 = s.iso3
        and h.year = s.year

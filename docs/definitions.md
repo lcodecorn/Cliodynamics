@@ -139,3 +139,35 @@ All four use year t, the same year as the other features, so they are available 
 ### Why the share is null for countries with no land neighbors
 
 Island states such as Japan, Madagascar or New Zealand have `n_land_neighbors = 0`. The share would be 0 / 0, which has no meaningful value. Setting it to 0 would tell the model these countries live in a peaceful neighborhood, which is not the same thing as having no neighborhood. It is therefore left **null**. For these countries, `n_land_neighbors = 0` already carries the information, and the model can use it together with the null share.
+
+## Demographic features (UN WPP)
+
+Built in `stg_wpp__country_year` from WPP 2024 (see `sources.md`) and joined into `fct_country_year_panel` on `iso3` and year.
+
+### Youth bulge
+
+**`wpp_youth_bulge_15_24`: population aged 15–24 divided by population aged 15 and over**, following Urdal (2006, "A Clash of Generations? Youth Bulges and Political Violence", *International Studies Quarterly* 50(3)).
+
+- Computed from the 5-year age groups 15–19 and 20–24 (numerator) and all groups from 15–19 up (denominator).
+- **Why adults (15+) as the denominator, not total population:** with total population, a country with high fertility has many young children, which lowers the youth share even when the number of young adults competing for jobs and status is large. Measuring youth against the adult population captures that pressure directly and is the standard definition in the conflict literature.
+- Values lie between 0 and 1 (tested in dbt).
+
+`wpp_youth_bulge_15_29` uses the same definition with ages 15–29 as the numerator. It is kept as an alternative for sensitivity checks.
+
+### `wpp_is_projection`
+
+**True if the WPP values for that country-year are UN projections rather than estimates.** In WPP 2024, estimates end in 2023, so the flag is true for 2024 and 2025.
+
+- **Why it matters:** projections are model outputs made in 2024, not observations. Using them as features means the model partly learns from the UN's own forecast.
+- The flag applies to all `wpp_` columns in the row. It lets the modeling phase decide explicitly how to treat these years (for example, drop them, keep them with the flag as a feature, or compare results with and without them).
+- When a new WPP revision is loaded, the cutoff year in `stg_wpp__country_year` must be updated to that revision's last estimate year.
+
+### Other WPP columns
+
+| Column | Definition |
+|---|---|
+| `wpp_median_age` | Median age of the population, years |
+| `wpp_pop_growth` | Population growth rate, % per year |
+| `wpp_fertility_rate` | Total fertility rate, live births per woman |
+| `wpp_life_expectancy` | Life expectancy at birth, both sexes, years |
+| `wpp_net_migration_thousands` | Net number of migrants, thousands |

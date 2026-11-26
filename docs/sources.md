@@ -89,3 +89,17 @@ Each source used in the project, with its citation, the exact file used, and whe
   In 1990, COW lists both West Germany (260) and unified Germany (255), and both the Yemen Arab Republic (678) and unified Yemen (679), so after mapping some pairs appear twice in that year. A few other pairs are listed twice in a single year. `stg_cow__contiguity` keeps one row per pair and year, with the closest contact (lowest `conttype`).
 - **Codes not in the panel:** border pairs involving Monaco, Liechtenstein, Andorra and San Marino (microstates, not in the GW main list), and East Germany and South Yemen in 1990 (ended during 1990, so not counted under the 31 December rule), do not match the panel. The test `assert_contiguity_codes_in_spine` lists them as a warning (102 rows).
 - **Carry-forward after 2016:** the data ends in 2016. For 2017 to the last panel year, `int_land_neighbors` reuses the 2016 border pairs, as long as both states still exist in the panel that year. Rows created this way have `is_carried_forward = true`. This is reasonable because land borders between sovereign states have not changed since 2016, but any future change in borders or new state would need a data update.
+
+## UN World Population Prospects (WPP)
+
+- **Citation:** United Nations, Department of Economic and Social Affairs, Population Division (2024). *World Population Prospects 2024*.
+- **Provider:** UN DESA Population Division, population.un.org/wpp (Download Center, CSV format)
+- **Revision:** WPP 2024, medium variant
+- **Files:**
+  - `WPP2024_PopulationByAge5GroupSex_Medium.csv.gz`: population by 5-year age group (thousands), used for the youth bulge
+  - `WPP2024_Demographic_Indicators_Medium.csv.gz`: median age, population growth, fertility, life expectancy, net migration
+- **Downloaded:** 2026-11-26
+- **Local path:** `data/raw/wpp/` (not committed)
+- **Used in:** `ingestion/load_wpp.py` → `RAW.RAW_WPP_POPULATION_BY_AGE` and `RAW.RAW_WPP_DEMOGRAPHIC_INDICATORS` (countries/areas only, regions and income groups removed, years 1989 to 2025) → `stg_wpp__country_year` → `fct_country_year_panel`
+- **Estimates and projections:** in WPP 2024, **values up to 2023 are estimates; values from 2024 on are projections** (medium variant) made in 2024, not observed data. In the panel, this concerns 2024 and 2025 and is flagged by `wpp_is_projection` (see `definitions.md`). The estimates themselves are revised in each WPP revision, so past values are not what was known at the time (relevant for strict real-time forecasting).
+- **Country matching:** `ISO3_code` is used as ISO3. Territories and microstates do not match the panel. WPP has no Czechoslovakia series (Czechia and Slovakia are reported separately back in time), so `CSK` 1990–1992 has missing WPP values. Unlike WDI, WPP covers Taiwan.

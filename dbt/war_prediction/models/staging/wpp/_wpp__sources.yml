@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: wpp
+    database: PROJECT_DB
+    schema: RAW
+    tables:
+      - name: raw_wpp_population_by_age
+        description: WPP population by 5-year age group (thousands), countries only, 1989-2025.
+      - name: raw_wpp_demographic_indicators
+        description: WPP demographic indicators, countries only, 1989-2025.
