@@ -20,7 +20,7 @@ These are combined into a **Political Stress Index (PSI)**, and its predictive s
 | **Coverage** | 176 states (Gleditsch-Ward list), 1990 to 2025 |
 | **Target** | Onset of civil armed conflict in *t+1* (UCDP/PRIO, at least 25 battle-related deaths a year), using only data available in *t* |
 | **Features** | About 60 columns: conflict history, neighbors in conflict, democracy and governance, economy, demography, ethnic exclusion, inequality, public finances, and cliodynamic indices |
-| **Stack** | Python (uv) · Snowflake · dbt Core · Jupyter · Streamlit |
+| **Stack** | Python (uv) · Snowflake · dbt Core · Jupyter · scikit-learn · LightGBM · SHAP · MLflow · Streamlit |
 | **Status** | Data panel, exploratory analysis and cliodynamic indices are done. Modeling is next. |
 
 ---
@@ -77,7 +77,9 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 ```
 .
 ├── app/
-│   └── streamlit_app.py          Conflict history explorer (map, trends, country profiles)
+│   ├── streamlit_app.py          Conflict history explorer (map, trends, country profiles)
+│   └── pages/
+│       └── 2_Risk_forecast_2026.py   2026 onset risk: map, watch list, country lookup
 ├── dbt/war_prediction/           dbt project
 │   ├── macros/                   cliodynamic_index, cow_to_gw, schema naming, feature lists
 │   ├── models/
@@ -99,7 +101,10 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   │                             loads the panel and sets the chart style)
 │   ├── 01_conflict_overview.ipynb
 │   ├── 02_features_vs_onset.ipynb
-│   └── 03_cliodynamic_indices.ipynb
+│   ├── 03_cliodynamic_indices.ipynb
+│   ├── 04_modeling.ipynb         rolling-origin evaluation, baselines, logistic regression,
+│   │                             LightGBM + SHAP, ensembles, locked test, all runs in MLflow
+│   └── 05_forecast_2026.ipynb    2026 forecast with the chosen model → Snowflake ML.ONSET_FORECAST
 ├── pyproject.toml / uv.lock      Python environment
 └── .env.example                  template for Snowflake credentials
 ```
@@ -227,6 +232,20 @@ uv run streamlit run app/streamlit_app.py        # run from the project root
 
 The notebooks cache the panel in `data/processed/panel.parquet`. After a new `dbt build`, call `load_panel(refresh=True)` in the notebook's first code cell to reload it from Snowflake. Run the notebooks from anywhere inside the project: each one finds the project root by looking for `pyproject.toml`.
 
+### 9. Compare models in MLflow
+
+`04_modeling.ipynb` logs every model it evaluates to a local MLflow experiment, `conflict-onset`. Each run records its settings, metrics, feature list, validation predictions and charts. The runs are stored in `mlflow.db` and `mlruns/`, both git-ignored. To browse and compare them, run this from the project root, then open http://127.0.0.1:5000:
+
+```bash
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Runs are tagged by `stage` (`validation`, `test`, `forecast`), `role` (`baseline`, `search`, `ablation`, `candidate`, `robustness`, `production`), `family` and `batch` (one batch per notebook execution). For example, the search `tags.role = 'candidate'` lists the competing models.
+
+### 10. Produce the forecast
+
+`05_forecast_2026.ipynb` trains the chosen model (ensemble E2) on every year with a known outcome. It forecasts the next year's onsets and writes them to `ML.ONSET_FORECAST` in Snowflake, which the app's **Risk forecast** page reads. Run notebook 04 first: the forecast notebook checks its settings against the E2 run that notebook 04 logged on the test period in MLflow. It also checks that it reproduces that run's test forecasts.
+
 ---
 
 ## Targets
@@ -257,7 +276,8 @@ Each component is converted to a percentile rank within its year, so only same-y
 From [notebooks/01–03](notebooks/). See [docs/data_quality.md](docs/data_quality.md) for coverage.
 
 - **Onsets are rare**, as expected for this kind of event. Accuracy is therefore meaningless, and the project uses PR-AUC and calibration instead.
-- **Conflict history is the strongest predictor.** In a logistic regression with a strict temporal split (train 1990–2010, test 2011–2024, 54 test onsets), conflict history alone reaches a **PR-AUC of 0.28**.
+- **Conflict history is the strongest predictor.** In notebook 04, each year is forecast by a model retrained only on earlier years. On the locked test period (2017–2024, 25 onsets), a logistic regression on three conflict-history features reaches a **PR-AUC of 0.34** (a random model scores 0.02) and puts 80% of onsets in each year's top-20 list.
+- **Structural features do not reliably improve the one-year forecast.** No model with structural features (logistic regression, LightGBM, ensembles) beats conflict history on PR-AUC on the test, even though they led on validation. The best ensemble ranks slightly better (ROC-AUC 0.93, 84% of onsets in the top 20) and catches some onsets after a long peace that history misses.
 - **The level PSI carries a moderate signal.** The onset rate rises from 1.1% in the lowest PSI quintile to 4.0% in the highest (ROC-AUC 0.61). Several of its own components do better on their own, however: youth bulge (0.72) and political corruption (0.71).
 - **The dynamic PSI has no signal one year ahead** (AUC 0.49). Turchin's theory describes pressures that build over decades. The exact year of an onset depends on short-term triggers that the panel does not capture.
 - **Missing data is not random.** Countries in conflict (Somalia, Afghanistan, Syria, South Sudan…) are among the least covered. Missingness is therefore kept and flagged, not silently imputed.
@@ -271,9 +291,9 @@ From [notebooks/01–03](notebooks/). See [docs/data_quality.md](docs/data_quali
 - [x] **Phase 3**: structural data (COW, WPP, EPR, WID, IMF WEO) and missingness marts
 - [x] **Phase 4**: exploratory analysis and first Streamlit page
 - [x] **Phase 5**: cliodynamic indices (level and dynamic)
-- [ ] **Phase 6**: modeling. Strict temporal split, baselines ("conflict last year", logistic regression), random forest / LightGBM, PR-AUC, calibration, SHAP, comparison with VIEWS forecasts.
-- [ ] **Phase 7**: Streamlit risk map with country profiles and feature contributions, and a write-up.
-- [ ] Extensions: longer horizon (onset within 5 years), interstate dyad-years, country-month data, a PSI deep dive for France
+- [x] **Phase 6**: modeling. Rolling-origin evaluation, baselines, logistic regression, LightGBM with SHAP, ensembles, a recalibration check, MLflow tracking, and a single run on the locked test period. Comparison with VIEWS forecasts is moved to the extensions.
+- [ ] **Phase 7**: output and communication. *In progress:* the 2026 forecast (ensemble E2) is in Snowflake and in the app's **Risk forecast** page (map, watch list, country lookup). Still to do: feature contributions per country, and a write-up.
+- [ ] Extensions: longer horizon (onset within 5 years), comparison with VIEWS forecasts, interstate dyad-years, country-month data, a PSI deep dive for France
 
 ---
 
@@ -286,4 +306,8 @@ This repository contains **code and documentation only**. All data belongs to it
 - Turchin, P. (2003). *Historical Dynamics: Why States Rise and Fall*. Princeton University Press.
 - Goldstone, J. A. (1991). *Revolution and Rebellion in the Early Modern World*. University of California Press.
 - Urdal, H. (2006). "A Clash of Generations? Youth Bulges and Political Violence." *International Studies Quarterly* 50(3).
-- Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).
+- Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).s
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](https://github.com/lcodecorn/Cliodynamics/blob/main/LICENSE.txt) file for details.

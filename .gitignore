@@ -20,6 +20,11 @@ dbt/**/logs/
 logs/
 *.log
 
+# MLflow experiment tracking (local database and run artifacts)
+mlflow.db
+mlruns/
+mlartifacts/
+
 # OS / editor
 .DS_Store
 Thumbs.db
