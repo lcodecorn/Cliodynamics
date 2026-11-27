@@ -76,3 +76,25 @@ models:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [iso3, variable]
+
+  - name: fct_interstate_conflict_country_year
+    description: >
+      Interstate armed conflicts (UCDP type 2) by country and year, assigned by location like
+      interstate_conflict_t in the panel. interstate_conflicts names the states on each side,
+      for example "Russia (Soviet Union) vs Ukraine". Used by the app's history page.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [iso3, year]
+    columns:
+      - name: iso3
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_country')
+                field: iso3
+      - name: year
+        data_tests: [not_null]
+      - name: interstate_conflicts
+        data_tests: [not_null]

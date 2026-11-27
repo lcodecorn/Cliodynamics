@@ -18,9 +18,10 @@ from sf import query_df  # noqa: E402
 
 st.set_page_config(page_title="Conflict history", layout="wide")
 
-# Conflict status: ordinal, one hue (blue ramp), neutral gray for "none"
-NONE, MINOR, WAR = "No conflict", "Minor conflict (25–999 deaths)", "War (1,000+ deaths)"
-STATUS_COLORS = {NONE: "#e1e0d9", MINOR: "#6da7ec", WAR: "#184f95"}
+# Conflict status: civil conflict on one hue (blue ramp), interstate war on its own hue, neutral gray for "none"
+NONE, MINOR, WAR = "No conflict", "Minor civil conflict (25–999 deaths)", "Civil war (1,000+ deaths)"
+INTERSTATE = "Interstate war only"
+STATUS_COLORS = {NONE: "#e1e0d9", MINOR: "#6da7ec", WAR: "#184f95", INTERSTATE: "#eb6834"}
 # Sequential blue ramp for continuous indicators (light = low, dark = high)
 SEQUENTIAL = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
 MUTED = "#898781"
@@ -37,16 +38,24 @@ INDICATORS = {
 
 @st.cache_data(ttl=3600, show_spinner="Loading the panel from Snowflake…")
 def load_panel() -> pd.DataFrame:
-    cols = ["iso3", "country_name", "year", "conflict_t", "civil_war_t", *INDICATORS.values()]
+    cols = ["iso3", "country_name", "year", "conflict_t", "civil_war_t", "interstate_conflict_t",
+            *INDICATORS.values()]
     df = query_df(f"select {', '.join(dict.fromkeys(cols))} from MARTS.FCT_COUNTRY_YEAR_PANEL")
     for col in df.columns.difference(["iso3", "country_name"]):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df = df.sort_values(["iso3", "year"])
+    # Civil conflict takes precedence; an interstate war is shown when the country has no civil conflict
     df["status"] = np.select(
-        [df["civil_war_t"] == 1, df["conflict_t"] == 1], [WAR, MINOR], default=NONE
+        [df["civil_war_t"] == 1, df["conflict_t"] == 1, df["interstate_conflict_t"] == 1],
+        [WAR, MINOR, INTERSTATE], default=NONE,
     )
     previous = df.groupby("iso3")["conflict_t"].shift()
     df["onset_this_year"] = (df["conflict_t"] == 1) & (previous == 0)
+    # Names of the states at war, e.g. "Russia (Soviet Union) vs Ukraine" (one row per country-year with a war)
+    wars = query_df("select iso3, year, interstate_conflicts from MARTS.FCT_INTERSTATE_CONFLICT_COUNTRY_YEAR")
+    wars["year"] = pd.to_numeric(wars["year"])
+    df = df.merge(wars, on=["iso3", "year"], how="left")
+    df["war_with_another_state"] = df["interstate_conflicts"].fillna("No")
     return df
 
 
@@ -56,7 +65,9 @@ years = sorted(panel["year"].unique())
 st.title("Conflict history")
 st.caption(
     "Civil armed conflict (UCDP/PRIO, at least 25 battle-related deaths in a year), "
-    f"{years[0]}–{years[-1]}. Source: `MARTS.FCT_COUNTRY_YEAR_PANEL`."
+    f"{years[0]}–{years[-1]}. Wars between states (UCDP interstate conflicts, for example Russia–Ukraine "
+    "since 2022) are shown separately as \"Interstate war only\" when the country has no civil conflict "
+    "that year. Source: `MARTS.FCT_COUNTRY_YEAR_PANEL`."
 )
 
 # Controls in one row above the charts
@@ -68,23 +79,30 @@ this_year = panel[panel["year"] == year]
 last_year = panel[panel["year"] == year - 1]
 
 # KPI row
-k1, k2, k3 = st.columns(3)
+k1, k2, k3, k4 = st.columns(4)
 n_conflict = int(this_year["conflict_t"].sum())
 n_war = int(this_year["civil_war_t"].sum())
 n_onset = int(this_year["onset_this_year"].sum())
+n_interstate = int(this_year["interstate_conflict_t"].sum())
 has_prev = not last_year.empty
 k1.metric("Countries in civil conflict", n_conflict,
           delta=n_conflict - int(last_year["conflict_t"].sum()) if has_prev else None, delta_color="inverse")
 k2.metric("Of which wars (1,000+ deaths)", n_war,
           delta=n_war - int(last_year["civil_war_t"].sum()) if has_prev else None, delta_color="inverse")
-k3.metric("New onsets this year", n_onset if has_prev else "–")
+k3.metric("New civil conflict onsets", n_onset if has_prev else "–")
+k4.metric("Countries in an interstate war", n_interstate,
+          delta=n_interstate - int(last_year["interstate_conflict_t"].sum()) if has_prev else None,
+          delta_color="inverse",
+          help="Countries where UCDP records an armed conflict between states that year, "
+               "whether or not they also have a civil conflict.")
 
 # World map
 if layer == "Conflict status":
     fig = px.choropleth(
         this_year, locations="iso3", color="status", hover_name="country_name",
         color_discrete_map=STATUS_COLORS, category_orders={"status": list(STATUS_COLORS)},
-        hover_data={"iso3": False, "status": True},
+        hover_data={"iso3": False, "status": True, "war_with_another_state": True},
+        labels={"status": "Conflict status", "war_with_another_state": "War with another state"},
     )
 else:
     col = INDICATORS[layer]
@@ -148,8 +166,8 @@ if row.empty:
 else:
     values = row.iloc[0]
     table = pd.DataFrame({
-        "Indicator": ["Conflict status", *INDICATORS],
-        str(year): [values["status"],
+        "Indicator": ["Conflict status", "War with another state", *INDICATORS],
+        str(year): [values["status"], values["war_with_another_state"],
                     *["–" if pd.isna(values[c]) else f"{values[c]:,.2f}" for c in INDICATORS.values()]],
     })
     st.dataframe(table, hide_index=True, width="stretch")
