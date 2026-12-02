@@ -157,13 +157,40 @@ joined as (
     left join clio_dyn cd
         on cd.gwcode = s.gwcode
        and cd.year = s.year
+),
+
+-- The next five years of each country, for the five-year target
+future as (
+    select
+        *,
+        max(conflict_t) over (partition by iso3 order by year rows between 1 following and 5 following)
+            as conflict_next_5y,
+        count(*) over (partition by iso3 order by year rows between 1 following and 5 following)
+            as n_years_next_5y,
+        max(year) over (partition by iso3 order by year rows between 1 following and 5 following)
+            as last_year_next_5y,
+        min(iff(conflict_t = 1, year, null)) over (partition by iso3 order by year rows between 1 following and 5 following)
+            as first_conflict_year_next_5y
+    from joined
 )
 
 select
-    *,
+    * exclude (conflict_next_5y, n_years_next_5y, last_year_next_5y, first_conflict_year_next_5y),
     lead(conflict_t) over (partition by iso3 order by year) as conflict_incidence_t1,
     case
         when conflict_t = 1 then null   -- already in conflict: not at risk of onset
         else lead(conflict_t) over (partition by iso3 order by year)
-    end as conflict_onset_t1
-from joined
+    end as conflict_onset_t1,
+    -- Onset within five years: a civil conflict in any year from t+1 to t+5, for a country at peace in t.
+    -- Null when the five-year window is not complete (last five panel years, or a state that ends within it),
+    -- so that recent years are not counted as "no onset" before their outcome is known.
+    case
+        when conflict_t = 1 then null
+        when n_years_next_5y < 5 or last_year_next_5y <> year + 5 then null
+        else conflict_next_5y
+    end as conflict_onset_5y,
+    case
+        when conflict_t = 0 and n_years_next_5y = 5 and last_year_next_5y = year + 5
+            then first_conflict_year_next_5y - year
+    end as years_to_onset_5y
+from future

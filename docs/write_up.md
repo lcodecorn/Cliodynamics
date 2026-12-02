@@ -11,12 +11,13 @@ This project builds a country-year panel of conflict history and structural indi
 - **They still carry real information, which overlaps with conflict history.** On their own, structural features match conflict history. Governance indicators, especially respect for physical integrity rights, and two of the cliodynamic indices are among the features the models rely on most. Their contribution shows in onsets after a long peace, which conflict history cannot see, and in ranking metrics.
 - **The chosen model is E2**, an average of a logistic regression with structural features and LightGBM on conflict history. It ranked countries best in both evaluation periods (ROC-AUC 0.91 and 0.93). It produces the **2026 forecast**: about 3.5 expected onsets among the 142 countries without civil conflict in 2025, led by Chad, Uganda and Russia.
 - **Composite indices are weaker than their parts.** The Political Stress Index has a moderate signal (AUC 0.61), below some of its own components, and its "rising pressure" version has none one year ahead. Turchin's theory describes pressures that build over decades, while the exact year of an onset depends on triggers that annual data does not capture.
+- **A five-year horizon does not change the picture.** Forecasting onset within five years, where structural pressure should matter more, structural features again give no reliable gain over conflict history. The direction of the small, non-significant difference flips between periods, and the features do not help for long-peaceful countries either (section 8).
 
 ---
 
 ## 1. Question and approach
 
-**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 8).
+**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 9).
 
 **Unit and sample.** Country-years from 1990. A country already in civil conflict in year *t* cannot have an onset, so it is excluded from the onset sample. Training an onset model on those years would teach it that being at war predicts peace. This leaves **4,933 at-risk country-years and 152 onsets (3.1%)**.
 
@@ -162,7 +163,30 @@ E2 was retrained on every year with a known outcome (feature years 1990–2024) 
 
 The forecast is stored in Snowflake (`ML.ONSET_FORECAST`, with contributions in `ML.ONSET_FORECAST_CONTRIBUTIONS`). It is shown in the Streamlit app as a risk map, a watch list and a country lookup.
 
-## 8. Limitations
+## 8. A five-year horizon
+
+The one-year results leave one fair objection: structural pressure builds over years, so predicting the exact *year* of an onset may be the wrong test. Notebook 06 repeats the analysis for **onset within five years** (`conflict_onset_5y`): a civil conflict in any year from t+1 to t+5, for a country at peace in t. With complete windows up to feature year 2020, this gives 4,368 at-risk country-years, 10% of them positive.
+
+**The evaluation is adapted to overlapping windows.**
+- **A five-year gap.** One onset makes up to five consecutive years positive, and a row's outcome is only known five years later. So a forecast made from year Y is trained only on rows up to Y−5.
+- **Periods.** Validation covers feature years 2006–2012 and the test 2013–2020.
+- **Pre-registration.** The rules for choosing settings and the list of models tested were fixed in the code before any result was seen. The test was then evaluated once.
+
+![Gain from structural features, one-year vs five-year horizon](figures/horizon_comparison.png)
+
+| PR-AUC change relative to B2 | 1 year, validation | 1 year, test | 5 years, validation | 5 years, test |
+|---|---|---|---|---|
+| Logistic, all structural | +25% | −24% | −6% | +8% |
+| Ensemble E2 | +25% | −18% | 0% | +6% |
+
+- **No reliable gain at either horizon.** Every interval includes zero, and the sign flips between periods: structural features led on validation at one year, and on the test at five years.
+- **Conflict history still dominates.** At five years, a model with structural features alone is significantly weaker than conflict history on validation (PR-AUC 0.32 vs 0.46).
+- **On the test**, the logistic regression with structural features is slightly ahead (0.61 vs 0.57, interval −0.02 to +0.12), but validation pointed the other way.
+- **Long-peaceful countries:** structural features do not identify their future conflicts better than conflict history. On validation they were significantly worse for countries at peace for 15 years or more.
+
+Across two horizons and four evaluation periods, structural indicators never reliably add to conflict history. They carry real information, but it largely duplicates what past violence already says. This matches a common finding in conflict forecasting, where past violence and its neighborhood are the strongest predictors.
+
+## 9. Limitations
 
 - **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. The conclusions are about what is *not* demonstrated as much as about what is.
 - **Civil conflict only.**
@@ -173,11 +197,11 @@ The forecast is stored in Snowflake (`ML.ONSET_FORECAST`, with contributions in 
 - **Annual data cannot see triggers.** Coups, contested elections, spillover from a neighbor's insurgency (Benin and Togo in 2022) or short cross-border incursions happen within a year and are not in the panel.
 - **Contributions are not causes.** Correlated features share their weight, so a feature's contribution describes the model's reasoning, not the effect of that variable.
 
-## 9. Next steps
+## 10. Next steps
 
-1. **A longer horizon:** onset within the next five years. This would test Turchin's theory more fairly, since structural pressure builds over years.
-2. **Comparison with VIEWS**, the reference forecasting system for political violence, at country level.
-3. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
+1. **Comparison with VIEWS**, the reference forecasting system for political violence, at country level.
+2. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
+3. **Other units of analysis** (sub-national regions, ethnic groups), where structural grievances can be matched to the groups that actually rebel. Also more direct measures of Turchin's pressures, such as real wages and elite overproduction.
 4. **Interstate conflict** as a separate target, at the level of pairs of countries.
 
 ## Reproducing the results
@@ -185,7 +209,8 @@ The forecast is stored in Snowflake (`ML.ONSET_FORECAST`, with contributions in 
 The [README](../README.md) describes the setup: Snowflake, dbt and the data downloads. The analysis runs in order:
 - [03_cliodynamic_indices.ipynb](../notebooks/03_cliodynamic_indices.ipynb): the indices;
 - [04_modeling.ipynb](../notebooks/04_modeling.ipynb): evaluation and models, all runs tracked in MLflow;
-- [05_forecast_2026.ipynb](../notebooks/05_forecast_2026.ipynb): the forecast.
+- [05_forecast_2026.ipynb](../notebooks/05_forecast_2026.ipynb): the forecast;
+- [06_five_year_horizon.ipynb](../notebooks/06_five_year_horizon.ipynb): the five-year horizon, with runs tracked in the MLflow experiment `conflict-onset-5y`.
 
 ## References
 

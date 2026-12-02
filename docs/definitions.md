@@ -86,6 +86,26 @@ Both variables are in `fct_country_year_panel` and are built from the UCDP/PRIO 
 - **Also null** in the same cases as `conflict_incidence_t1`: the last UCDP year (2025) and a state's last year of existence.
 - **A conflict that pauses for one year and resumes counts as a new onset.** No minimum peace gap is required in this version.
 
+### `conflict_onset_5y`
+
+**1 if the country is at peace in year t and has a civil armed conflict in at least one year from t+1 to t+5. 0 if it stays at peace in all five years. Null if it is in conflict in year t, or if the five-year window is not complete.** This is the target of the five-year horizon (notebook 06). Structural pressure builds over years, so this target tests the cliodynamic features more fairly than the one-year onset.
+
+| `conflict_t` | Conflict in t+1 … t+5 | Window complete | `conflict_onset_5y` |
+|---|---|---|---|
+| 0 | at least one year | yes | 1 |
+| 0 | none | yes | 0 |
+| 0 | any | no | null |
+| 1 | any | any | null |
+
+- **Complete window:** the country exists in all five following years of the panel. The window is incomplete for the last five UCDP years (2021–2025 with UCDP 26.1), whose outcome is not fully known yet. It is also incomplete for a state that ends within the window, such as Czechoslovakia in 1990–1992. These rows are null rather than 0. Counting only the onsets already observed would make recent years look safer than they are.
+- **Consistent with the one-year target:** if `conflict_onset_t1` = 1, then `conflict_onset_5y` = 1. The two targets use the same at-risk rows (peace in t). Both rules are tested in dbt.
+- **Overlapping windows.** Consecutive years share most of their window, so a single onset makes up to five consecutive at-risk years positive. For example, Ukraine's 2014 onset makes 2009–2013 positive. Positives are therefore strongly correlated within a country. The evaluation must keep a gap between training and forecast years (training rows need a complete window by the forecast year), and its uncertainty intervals must resample whole countries.
+- **Coverage with UCDP 26.1:** 4,368 at-risk country-years with a known outcome (feature years 1990–2020), 10.0% positive. For the same rows, the one-year onset rate is 3.2%.
+
+### `years_to_onset_5y`
+
+**The number of years from t to the first conflict year within t+1 … t+5** (1 to 5), when `conflict_onset_5y` = 1. Otherwise it is null. It equals 1 exactly when `conflict_onset_t1` = 1 (tested in dbt). With UCDP 26.1 the distribution is: 1 year 142, 2 years 94, 3 years 79, 4 years 65 and 5 years 55.
+
 ## Conflict history features
 
 Built in `int_conflict_history` and joined into `fct_country_year_panel`. They use the **full UCDP history from 1946**, not only the panel years from 1990, so a country's past conflicts before 1990 are counted. A "conflict year" is a year with `conflict_t = 1` (same definition as above).

@@ -24,6 +24,18 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: "conflict_t = 0 or years_since_conflict = 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "conflict_onset_5y is null or conflict_t = 0"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not (conflict_onset_t1 = 1 and conflict_onset_5y = 0)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "conflict_onset_5y is null or (years_to_onset_5y is not null) = (conflict_onset_5y = 1)"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "conflict_onset_5y is null or (coalesce(years_to_onset_5y, 0) = 1) = (conflict_onset_t1 = 1)"
     columns:
       - name: iso3
         data_tests:
@@ -52,6 +64,22 @@ models:
           - accepted_values:
               arguments:
                 values: [0, 1]
+                quote: false
+      - name: conflict_onset_5y
+        description: >
+          1 if a country at peace in year t has a civil conflict in any year from t+1 to t+5, 0 if not.
+          Null if in conflict in t, or if the five-year window is not complete.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+      - name: years_to_onset_5y
+        description: Years from t to the first conflict year within t+1 to t+5 (1 to 5), when conflict_onset_5y = 1.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
                 quote: false
       - name: years_since_conflict
         data_tests: [not_null]

@@ -107,7 +107,8 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   ├── 03_cliodynamic_indices.ipynb
 │   ├── 04_modeling.ipynb         rolling-origin evaluation, baselines, logistic regression,
 │   │                             LightGBM + SHAP, ensembles, locked test, all runs in MLflow
-│   └── 05_forecast_2026.ipynb    2026 forecast with the chosen model → Snowflake ML.ONSET_FORECAST
+│   ├── 05_forecast_2026.ipynb    2026 forecast with the chosen model → Snowflake ML.ONSET_FORECAST
+│   └── 06_five_year_horizon.ipynb  onset within five years: same models, five-year gap, pre-registered test
 ├── pyproject.toml / uv.lock      Python environment
 └── .env.example                  template for Snowflake credentials
 ```
@@ -281,6 +282,7 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - **Onsets are rare**, as expected for this kind of event. Accuracy is therefore meaningless, and the project uses PR-AUC and calibration instead.
 - **Conflict history is the strongest predictor.** In notebook 04, each year is forecast by a model retrained only on earlier years. On the locked test period (2017–2024, 25 onsets), a logistic regression on three conflict-history features reaches a **PR-AUC of 0.34** (a random model scores 0.02) and puts 80% of onsets in each year's top-20 list.
 - **Structural features do not reliably improve the one-year forecast.** No model with structural features (logistic regression, LightGBM, ensembles) beats conflict history on PR-AUC on the test, even though they led on validation. The best ensemble ranks slightly better (ROC-AUC 0.93, 84% of onsets in the top 20) and catches some onsets after a long peace that history misses.
+- **A five-year horizon does not change this.** Forecasting onset within five years (notebook 06), structural features again give no reliable gain: the small difference from conflict history changes sign between the validation and test periods, and they do not help for long-peaceful countries.
 - **The level PSI carries a moderate signal.** The onset rate rises from 1.1% in the lowest PSI quintile to 4.0% in the highest (ROC-AUC 0.61). Several of its own components do better on their own, however: youth bulge (0.72) and political corruption (0.71).
 - **The dynamic PSI has no signal one year ahead** (AUC 0.49). Turchin's theory describes pressures that build over decades. The exact year of an onset depends on short-term triggers that the panel does not capture.
 - **Missing data is not random.** Countries in conflict (Somalia, Afghanistan, Syria, South Sudan…) are among the least covered. Missingness is therefore kept and flagged, not silently imputed.
@@ -296,7 +298,8 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - [x] **Phase 5**: cliodynamic indices (level and dynamic)
 - [x] **Phase 6**: modeling. Rolling-origin evaluation, baselines, logistic regression, LightGBM with SHAP, ensembles, a recalibration check, MLflow tracking, and a single run on the locked test period. Comparison with VIEWS forecasts is moved to the extensions.
 - [x] **Phase 7**: output and communication. The 2026 forecast (ensemble E2) is in Snowflake and in the app's **Risk forecast** page, with a map, a watch list, and a country lookup showing what drives each forecast. The [write-up](docs/write_up.md) covers method, results and limitations.
-- [ ] Extensions: longer horizon (onset within 5 years), comparison with VIEWS forecasts, interstate dyad-years, country-month data, a PSI deep dive for France
+- [x] Extension: five-year horizon (onset within 5 years, notebook 06). Structural features give no reliable gain over conflict history at this horizon either.
+- [ ] Extensions: comparison with VIEWS forecasts, interstate dyad-years, country-month data, sub-national units, a PSI deep dive for France
 
 ---
 
