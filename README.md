@@ -10,6 +10,8 @@ The structural features follow Peter Turchin's *structural-demographic theory*. 
 
 These are combined into a **Political Stress Index (PSI)**, and its predictive signal is tested against the raw variables.
 
+**Live app:** [cliodynamics-3cvuyu74pekh7fzbdvnyhr.streamlit.app](https://cliodynamics-3cvuyu74pekh7fzbdvnyhr.streamlit.app). It has a conflict-history map since 1990 and the 2026 risk forecast, with what drives each country's risk. **Write-up:** [docs/write_up.md](docs/write_up.md).
+
 ---
 
 ## At a glance
@@ -21,7 +23,7 @@ These are combined into a **Political Stress Index (PSI)**, and its predictive s
 | **Target** | Onset of civil armed conflict in *t+1* (UCDP/PRIO, at least 25 battle-related deaths a year), using only data available in *t* |
 | **Features** | About 60 columns: conflict history, neighbors in conflict, democracy and governance, economy, demography, ethnic exclusion, inequality, public finances, and cliodynamic indices |
 | **Stack** | Python (uv) · Snowflake · dbt Core · Jupyter · scikit-learn · LightGBM · SHAP · MLflow · Streamlit |
-| **Status** | Data panel, exploratory analysis and cliodynamic indices are done. Modeling is next. |
+| **Status** | Complete: data panel, cliodynamic indices, models evaluated on a locked test period, a 2026 forecast, a five-year-horizon extension, and an app online |
 
 ---
 
