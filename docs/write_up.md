@@ -1,0 +1,197 @@
+# Forecasting civil conflict onset: a cliodynamics-inspired approach
+
+*Phase 7 write-up: question, method, results and limitations. December 2026.*
+
+## Summary
+
+This project builds a country-year panel of conflict history and structural indicators for 176 states (1990–2025) in Snowflake with dbt. It then asks whether the structural pressures described by Peter Turchin's structural-demographic theory help forecast the **onset of civil armed conflict one year ahead**.
+
+- **Conflict history is the dominant signal.** A logistic regression on three conflict-history features reaches a PR-AUC of **0.34** on a locked test period (2017–2024, 25 onsets), where a random model scores 0.02. It puts **80% of onsets** in each year's top-20 list.
+- **Structural features do not reliably improve the one-year forecast.** Adding them looked promising on the validation period (PR-AUC +0.07), but the gain did not replicate on the test period. Across both periods (54 onsets), no structural model is significantly better than conflict history alone.
+- **They still carry real information, which overlaps with conflict history.** On their own, structural features match conflict history. Governance indicators, especially respect for physical integrity rights, and two of the cliodynamic indices are among the features the models rely on most. Their contribution shows in onsets after a long peace, which conflict history cannot see, and in ranking metrics.
+- **The chosen model is E2**, an average of a logistic regression with structural features and LightGBM on conflict history. It ranked countries best in both evaluation periods (ROC-AUC 0.91 and 0.93). It produces the **2026 forecast**: about 3.5 expected onsets among the 142 countries without civil conflict in 2025, led by Chad, Uganda and Russia.
+- **Composite indices are weaker than their parts.** The Political Stress Index has a moderate signal (AUC 0.61), below some of its own components, and its "rising pressure" version has none one year ahead. Turchin's theory describes pressures that build over decades, while the exact year of an onset depends on triggers that annual data does not capture.
+
+---
+
+## 1. Question and approach
+
+**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 8).
+
+**Unit and sample.** Country-years from 1990. A country already in civil conflict in year *t* cannot have an onset, so it is excluded from the onset sample. Training an onset model on those years would teach it that being at war predicts peace. This leaves **4,933 at-risk country-years and 152 onsets (3.1%)**.
+
+**Theory.** Turchin's structural-demographic theory explains political instability by three interacting pressures:
+- **mass mobilization potential:** falling living standards, urbanization and large youth cohorts;
+- **elite mobilization potential:** more elite aspirants than elite positions;
+- **state fiscal distress:** debt, deficits and weak revenue.
+
+Each pressure is measured with indicators from several sources (section 2) and combined into indices (section 3). Every model is then tested against simple baselines (sections 4 to 6).
+
+## 2. Data and pipeline
+
+| Domain | Source |
+|---|---|
+| Conflict (target and history) | UCDP/PRIO Armed Conflict Dataset 26.1 |
+| Governance | V-Dem v16 |
+| Economy, society, military spending | World Bank WDI |
+| Demography | UN World Population Prospects 2024 |
+| Ethnic exclusion | Ethnic Power Relations (EPR Core 2021) |
+| Inequality | World Inequality Database |
+| Public finances | IMF World Economic Outlook (April 2025) |
+| Borders | COW Direct Contiguity 3.2 |
+| Country universe | Gleditsch-Ward list of independent states |
+
+Every source is loaded into Snowflake as raw text. dbt then types, cleans and harmonizes it to one country universe, the **Gleditsch-Ward list**, whose codes UCDP uses. This is the main data-engineering problem of conflict data: Yugoslavia and Serbia, Czechoslovakia, Sudan and South Sudan, or Kosovo all need explicit rules (see [definitions.md](definitions.md)). The final panel has **176 states and about 60 variables**. All definitions and source details are in [definitions.md](definitions.md) and [sources.md](sources.md).
+
+Three rules shape the data:
+- **Nothing from the future.** Every feature is measured in year *t* to forecast *t+1*.
+- **Non-observed values are flagged, not hidden.** Population projections, IMF estimates and ethnic-power data carried forward after its last year each have a flag.
+- **Missing data is kept and modeled.** It is not random: countries in conflict, such as Somalia, Afghanistan, Syria or South Sudan, are among the least covered ([data_quality.md](data_quality.md)). The models therefore receive a missing-value indicator for each feature.
+
+## 3. Cliodynamic indices
+
+Each pressure is built from 3 or 4 components, each converted to a **percentile rank among countries in the same year**:
+
+| Index | Components |
+|---|---|
+| Mass mobilization potential (MMP) | low bottom-50% income share, urban share, youth bulge |
+| Elite mobilization potential (EMP) | tertiary enrollment relative to income level, youth unemployment, top-1% income share, excluded ethnic population |
+| State fiscal distress (SFD) | government debt, fiscal deficit, low revenue, political corruption |
+| Political Stress Index (PSI) | MMP × EMP × SFD |
+
+A **dynamic** version measures how fast each pressure rises compared with the country's own previous five years.
+
+**Results (notebook 03).**
+- **The level PSI has a moderate signal:** the onset rate rises from 1.1% in its lowest quintile to 4.0% in its highest (ROC-AUC 0.61).
+- **Some of its own components do better on their own:** youth bulge (0.72) and political corruption (0.71).
+- **Two components point the "wrong" way across countries:** urban share and tertiary enrollment mostly measure development, so they dilute the index.
+- **The dynamic PSI has no signal one year ahead (0.49).** Structural pressure builds over years or decades; the year an onset happens depends on other factors.
+
+## 4. Evaluation design
+
+With so few onsets, the evaluation design matters as much as the model.
+
+![Conflict onsets per year by evaluation period](figures/onsets_by_period.png)
+
+- **Three periods, defined on the feature year:**
+  - **development**, 1990–2010 (98 onsets): training only;
+  - **validation**, 2011–2016 (29 onsets): comparing models and choosing settings;
+  - **test**, 2017–2024 (25 onsets): **locked**, and evaluated once on models frozen beforehand.
+- **Rolling-origin forecasting.** Each year is forecast by a model retrained on all earlier years only, as it would be used in practice.
+- **Metrics.**
+  - **PR-AUC** (average precision) is the main metric, because positives are rare.
+  - **ROC-AUC** measures the overall ranking.
+  - **Brier skill** measures the quality of the probabilities, relative to a constant forecast.
+  - **Top-20 recall** is the share of onsets that were in that year's 20 highest-risk countries: a practical "watch list" measure.
+- **Uncertainty.** 90% intervals come from a bootstrap that resamples whole countries. Two models are compared through the **paired** difference in PR-AUC, which cancels the noise they share.
+- **Tracking.** Every model is logged to MLflow with its settings, metrics, features and forecasts: about 30 runs per execution of the modeling notebook.
+
+## 5. Models
+
+| Model | Description |
+|---|---|
+| B0 · constant rate | Every country gets the training onset rate (no skill) |
+| B1 · time at peace | Historical onset rate by years since the last conflict |
+| **B2 · conflict history** | Logistic regression on years since the last conflict, conflict years since 1946, and neighbors in conflict |
+| Logistic regression | B2's three features plus about 50 structural features (V-Dem, WDI, WPP, EPR, WID, WEO, cliodynamic indices), with missing-value indicators and L2 regularization |
+| LightGBM | Gradient-boosted trees, small and strongly regularized, on the same features or on conflict history only |
+| **E2 · ensemble** | Average of the logistic regression (all features) and LightGBM (conflict history only) |
+
+The roadmap's first baseline, "conflict last year", cannot work for onset: every at-risk country is at peace in year *t*, so the rule gives everyone the same score. Its natural counterpart is **time since the last conflict**. Countries relapse much more often just after a conflict: 23% had a new onset in the first year after a conflict ended (1990–2010), against 1.3% of countries with no conflict since 1946. This is the "conflict trap".
+
+## 6. Results
+
+### Validation period (feature years 2011–2016, 29 onsets)
+
+| Model | PR-AUC | ROC-AUC | Brier skill | Top-20 recall |
+|---|---|---|---|---|
+| **E2 · ensemble** | **0.356** | **0.914** | **0.178** | 0.76 |
+| Logistic regression, all structural | 0.355 | 0.868 | 0.176 | 0.72 |
+| LightGBM, all structural | 0.316 | 0.901 | 0.133 | 0.69 |
+| LightGBM, history only | 0.310 | 0.904 | 0.157 | **0.79** |
+| B1 · time at peace | 0.324 | 0.823 | 0.122 | 0.66 |
+| B2 · conflict history | 0.284 | 0.890 | 0.150 | 0.69 |
+
+- **Structural features looked helpful on validation.** Every feature group added to B2 had a positive effect. The largest came from **governance** (+0.055 PR-AUC) and the **cliodynamic indices** (+0.033). But no interval excluded zero: the full logistic model's +0.071 had an interval of −0.027 to +0.133.
+- **LightGBM did not beat the logistic regression.** The hyperparameter search preferred its smallest, most constrained trees, a sign that extra flexibility mostly fits noise with so few onsets.
+- **Recalibration was not needed.** E2's probabilities were well calibrated on its own past forecasts (calibration slope 1.01), so recalibration brought nothing.
+
+### Test period: the final result (feature years 2017–2024, 25 onsets)
+
+![PR-AUC on the test period](figures/test_pr_auc.png)
+
+| Model | PR-AUC (90% interval) | Difference from B2 (90% interval) | ROC-AUC | Top-20 recall |
+|---|---|---|---|---|
+| **B2 · conflict history** | **0.338** (0.19–0.51) | | 0.922 | 0.80 |
+| LightGBM, all structural | 0.312 | −0.026 (−0.167 to +0.121) | 0.923 | 0.80 |
+| E2 · ensemble | 0.278 | −0.059 (−0.140 to +0.048) | **0.926** | **0.84** |
+| Logistic regression, all structural | 0.255 | −0.082 (−0.173 to +0.019) | 0.923 | 0.80 |
+| B1 · time at peace | 0.215 | −0.123 (−0.241 to −0.008) | 0.878 | 0.84 |
+
+- **The validation gain of structural features did not replicate.** On the test, conflict history alone has the best PR-AUC. The structural models are below it, though not significantly. E2 keeps the best ranking metrics, by a margin of one onset.
+- **The two periods disagree because of the mix of onsets.**
+  - Test onsets were mostly **relapses**: 76% came within six years of a previous conflict, against 62% in validation.
+  - Conflict history is exactly what predicts relapses, so B2's lift over a random model rose from 8 on validation to 15 on the test.
+  - **Onsets after a long peace**, where structural features help, were rarer in the test: 5 of 25 after 15 or more years of peace, against 9 of 29 in validation.
+- **Long-peace onsets remain the hard cases.** E2 caught Burkina Faso 2018 (rank 14; rank 32 for B2). Every model missed Tanzania 2020, Benin and Togo 2022, and Haiti 2024.
+- **Calibration flips between periods.** The models under-forecast the highest risks on validation (more onsets than past patterns suggested) and over-forecast them on the test (fewer onsets). The overall level of risk shifts from one period to the next in ways that no model trained on the past anticipates.
+- **Robustness.** Training without projected, estimated or carried-forward values did not change the conclusions. Performance in the years with such values (2022–2024) matched the earlier test years.
+
+### What the models rely on
+
+![LightGBM importance by feature group](figures/shap_by_group.png)
+
+According to SHAP values, LightGBM relies most on **governance**, more than on economy or conflict history. The single strongest feature is **respect for physical integrity rights**, where political killings, torture and disappearances raise the risk. Next come years since the last conflict, population, neighbors in conflict, rising fiscal distress and the elite mobilization index.
+
+This importance does not contradict the test results. Structural features **substitute for conflict history more than they add to it**: the countries that had conflicts in the past are also the poorer, more repressive and faster-growing ones.
+
+## 7. The 2026 forecast
+
+E2 was retrained on every year with a known outcome (feature years 1990–2024) and applied to 2025. Two checks come first:
+- its settings must match the run evaluated on the test period in MLflow;
+- the forecasting code must reproduce that run's test forecasts exactly, to within 1e-16.
+
+![2026 watch list](figures/watchlist_2026.png)
+
+- **About 3.5 expected onsets** among 142 countries (the conflict-history model B2 gives 3.9). There were 1 to 5 per year in 2021–2025, and the models over-forecast in quieter periods, so this is best read as an upper estimate. **The ranking is the more reliable output.**
+- **The watch list is led by recent conflicts:** Chad (48%), Uganda (45%), Russia (32%), Burundi, Azerbaijan, Algeria, the Republic of the Congo, Ukraine, Libya and Egypt. All had a civil conflict within the last six years. As in the test period, relapse is the main risk.
+- **Unpublished 2025 values are filled with each country's latest figure.** Several variables (infant mortality, wealth share, tax revenue) were not yet published for 2025. Without the fill, the missing-value indicators would shift every country at once. The fill changes the overall level but not the ranking: rank correlation 0.985, and 19 of the top 20 countries are the same.
+- **Each forecast is broken down into feature contributions** in the app. For example, Ukraine's rank comes largely from its wartime military spending (39.6% of GDP) and from unemployment figures that have not been published since 2022. Part of its risk therefore reflects the interstate war's effects on its data, rather than signals of a new civil conflict.
+
+![What drives Ukraine's forecast](figures/contributions_ukraine.png)
+
+The forecast is stored in Snowflake (`ML.ONSET_FORECAST`, with contributions in `ML.ONSET_FORECAST_CONTRIBUTIONS`). It is shown in the Streamlit app as a risk map, a watch list and a country lookup.
+
+## 8. Limitations
+
+- **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. The conclusions are about what is *not* demonstrated as much as about what is.
+- **Civil conflict only.**
+  - Wars between states are outside the target. Russia and Ukraine, at war since 2022, count as "without civil conflict": their probability is the risk of a new civil conflict on their territory. The app flags these countries and names the states at war.
+  - Conflicts are assigned to the country where they take place, so a conflict in a state that disappeared before 1990 (South Vietnam, South Yemen) is not in its successor's history.
+- **Data revisions.** The panel holds the latest revision of each source, not the values known at the time. Real-time performance would be somewhat lower.
+- **Projected and lagged inputs.** For the most recent year, population and fiscal data are projections, ethnic-power data is carried forward from 2021, and some variables are filled from earlier years.
+- **Annual data cannot see triggers.** Coups, contested elections, spillover from a neighbor's insurgency (Benin and Togo in 2022) or short cross-border incursions happen within a year and are not in the panel.
+- **Contributions are not causes.** Correlated features share their weight, so a feature's contribution describes the model's reasoning, not the effect of that variable.
+
+## 9. Next steps
+
+1. **A longer horizon:** onset within the next five years. This would test Turchin's theory more fairly, since structural pressure builds over years.
+2. **Comparison with VIEWS**, the reference forecasting system for political violence, at country level.
+3. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
+4. **Interstate conflict** as a separate target, at the level of pairs of countries.
+
+## Reproducing the results
+
+The [README](../README.md) describes the setup: Snowflake, dbt and the data downloads. The analysis runs in order:
+- [03_cliodynamic_indices.ipynb](../notebooks/03_cliodynamic_indices.ipynb): the indices;
+- [04_modeling.ipynb](../notebooks/04_modeling.ipynb): evaluation and models, all runs tracked in MLflow;
+- [05_forecast_2026.ipynb](../notebooks/05_forecast_2026.ipynb): the forecast.
+
+## References
+
+- Turchin, P. (2003). *Historical Dynamics: Why States Rise and Fall*. Princeton University Press.
+- Goldstone, J. A. (1991). *Revolution and Rebellion in the Early Modern World*. University of California Press.
+- Gleditsch, N. P. et al. (2002). "Armed Conflict 1946–2001: A New Dataset." *Journal of Peace Research* 39(5).
+- Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).
+- Urdal, H. (2006). "A Clash of Generations? Youth Bulges and Political Violence." *International Studies Quarterly* 50(3).
+- Hegre, H. et al. (2019). "ViEWS: A political violence early-warning system." *Journal of Peace Research* 56(2).
