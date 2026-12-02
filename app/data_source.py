@@ -1,15 +1,24 @@
-"""Where the app reads its data: Snowflake when it is configured, otherwise the snapshot in app/data/.
+"""Where the app reads its data. In order:
 
-- Locally, with Snowflake credentials in .env, the app reads live tables.
-- On Streamlit Community Cloud (no credentials, no Snowflake driver), or if Snowflake cannot be reached
-  (for example after the trial ends), it reads the Parquet snapshot written by app/export_snapshot.py.
-- Set CLIO_DATA_SOURCE=snapshot or CLIO_DATA_SOURCE=snowflake to force one source.
+1. Snowflake, when it is configured (credentials in .env, locally).
+2. The local snapshot folder app/data/, when present. This folder is a clone of a separate, private
+   GitHub repository holding only the snapshot files; it is ignored by this repository.
+3. The same snapshot downloaded from the private repository, when the settings CLIO_DATA_REPO
+   (for example "owner/Cliodynamics-app-data") and CLIO_DATA_TOKEN (a read-only token) are set,
+   as environment variables or Streamlit secrets. This is how the app runs on Streamlit Community Cloud.
+   Files are downloaded to a temporary folder and downloaded again only when manifest.json changes.
+
+CLIO_DATA_SOURCE forces a source: "snowflake", "snapshot" (local, then private repository) or "remote"
+(private repository only). Optional: CLIO_DATA_REF (branch, default "main"), CLIO_DATA_PATH (folder in the
+repository, default its root).
 
 QUERIES is the single list of what the app reads: export_snapshot.py exports exactly these queries.
 """
 import json
 import os
 import sys
+import tempfile
+import urllib.request
 from pathlib import Path
 
 import pandas as pd
@@ -17,6 +26,7 @@ import pandas as pd
 APP_DIR = Path(__file__).resolve().parent
 ROOT = APP_DIR.parent
 SNAPSHOT_DIR = APP_DIR / "data"
+REMOTE_CACHE = Path(tempfile.gettempdir()) / "cliodynamics_app_data"
 
 QUERIES = {
     "panel": """
@@ -37,17 +47,31 @@ QUERIES = {
 SNOWFLAKE_SETTINGS = ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PRIVATE_KEY_PATH"]
 
 
+def _setting(name: str) -> str | None:
+    """A setting from the environment, or from Streamlit secrets when running in Streamlit."""
+    if os.environ.get(name):
+        return os.environ[name]
+    try:
+        import streamlit as st
+        return st.secrets.get(name)
+    except Exception:  # not running in Streamlit, or no secrets file
+        return None
+
+
+def _choice() -> str:
+    return (_setting("CLIO_DATA_SOURCE") or "auto").lower()
+
+
 def _snowflake_query_df():
     """Return sf.query_df if Snowflake is configured and its driver is installed, else None."""
-    choice = os.environ.get("CLIO_DATA_SOURCE", "auto").lower()
-    if choice == "snapshot":
+    if _choice() in ("snapshot", "remote"):
         return None
     try:
         from dotenv import load_dotenv
         load_dotenv(ROOT / ".env")
     except ImportError:
         pass
-    if choice != "snowflake" and not all(os.environ.get(k) for k in SNOWFLAKE_SETTINGS):
+    if _choice() != "snowflake" and not all(os.environ.get(k) for k in SNOWFLAKE_SETTINGS):
         return None
     try:
         sys.path.insert(0, str(ROOT / "ingestion"))
@@ -57,9 +81,46 @@ def _snowflake_query_df():
         return None
 
 
-def snapshot_info() -> dict:
-    path = SNAPSHOT_DIR / "manifest.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+def _download(repo: str, path: str, ref: str, token: str | None) -> bytes:
+    headers = {"Accept": "application/vnd.github.raw", "User-Agent": "cliodynamics-app"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(f"https://api.github.com/repos/{repo}/contents/{path}?ref={ref}",
+                                     headers=headers)
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read()
+
+
+def _remote_snapshot_dir() -> Path | None:
+    """Download the snapshot from the private repository (only when its manifest changed)."""
+    repo = _setting("CLIO_DATA_REPO")
+    if not repo:
+        return None
+    token, ref = _setting("CLIO_DATA_TOKEN"), _setting("CLIO_DATA_REF") or "main"
+    prefix = (_setting("CLIO_DATA_PATH") or "").strip("/")
+    path = lambda file: f"{prefix}/{file}" if prefix else file  # noqa: E731
+    REMOTE_CACHE.mkdir(parents=True, exist_ok=True)
+    manifest = _download(repo, path("manifest.json"), ref, token)
+    cached = REMOTE_CACHE / "manifest.json"
+    if not cached.exists() or cached.read_bytes() != manifest:
+        for name in QUERIES:
+            part = REMOTE_CACHE / f"{name}.parquet.part"
+            part.write_bytes(_download(repo, path(f"{name}.parquet"), ref, token))
+            part.replace(REMOTE_CACHE / f"{name}.parquet")
+        cached.write_bytes(manifest)  # last: an interrupted download is retried on the next call
+    return REMOTE_CACHE
+
+
+def _snapshot_dir() -> Path:
+    if _choice() != "remote" and (SNAPSHOT_DIR / "manifest.json").exists():
+        return SNAPSHOT_DIR
+    remote = _remote_snapshot_dir()
+    if remote is not None:
+        return remote
+    raise FileNotFoundError(
+        "No data source: configure Snowflake (.env), export the snapshot to app/data/ "
+        "(uv run python app/export_snapshot.py), or set CLIO_DATA_REPO and CLIO_DATA_TOKEN."
+    )
 
 
 def load(name: str) -> tuple[pd.DataFrame, str]:
@@ -71,6 +132,7 @@ def load(name: str) -> tuple[pd.DataFrame, str]:
             return query_df(QUERIES[name]), "Snowflake (live)"
         except Exception as error:  # unreachable warehouse, expired trial, network...
             unavailable = f" (Snowflake unavailable: {type(error).__name__})"
-    data = pd.read_parquet(SNAPSHOT_DIR / f"{name}.parquet")
-    exported = snapshot_info().get("exported_at", "unknown date")
+    folder = _snapshot_dir()
+    data = pd.read_parquet(folder / f"{name}.parquet")
+    exported = json.loads((folder / "manifest.json").read_text(encoding="utf-8")).get("exported_at", "unknown date")
     return data, f"snapshot exported {exported}{unavailable}"

@@ -84,7 +84,7 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   │   └── 2_Risk_forecast_2026.py   2026 onset risk: map, watch list, per-country drivers
 │   ├── data_source.py            reads Snowflake when configured, otherwise the snapshot below
 │   ├── export_snapshot.py        exports what the app displays from Snowflake to app/data/
-│   ├── data/                     Parquet snapshot used without Snowflake (and its sources)
+│   ├── data/                     (not in this repo) clone of the private repo holding the app's snapshot
 │   └── requirements.txt          app-only dependencies, for Streamlit Community Cloud
 ├── dbt/war_prediction/           dbt project
 │   ├── macros/                   cliodynamic_index, cow_to_gw, schema naming, feature lists
@@ -97,6 +97,7 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   └── tests/                    custom data tests
 ├── docs/
 │   ├── write_up.md               project write-up: method, results, 2026 forecast, limitations
+│   ├── refresh.md                yearly refresh checklist: new data, scoring, new forecast, app
 │   ├── figures/                  charts used in the write-up
 │   ├── definitions.md            definitions of every target, feature and index
 │   ├── sources.md                citations, versions, files and matching rules for each source
@@ -114,7 +115,8 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   ├── 04_modeling.ipynb         rolling-origin evaluation, baselines, logistic regression,
 │   │                             LightGBM + SHAP, ensembles, locked test, all runs in MLflow
 │   ├── 05_forecast_2026.ipynb    2026 forecast with the chosen model → Snowflake ML.ONSET_FORECAST
-│   └── 06_five_year_horizon.ipynb  onset within five years: same models, five-year gap, pre-registered test
+│   ├── 06_five_year_horizon.ipynb  onset within five years: same models, five-year gap, pre-registered test
+│   └── 07_views_comparison.ipynb   comparison with VIEWS forecasts on the same country-years (2022–2026)
 ├── pyproject.toml / uv.lock      Python environment
 └── .env.example                  template for Snowflake credentials
 ```
@@ -258,15 +260,33 @@ Runs are tagged by `stage` (`validation`, `test`, `forecast`), `role` (`baseline
 
 ### 11. Run the app without Snowflake, and publish it
 
-The app reads Snowflake when it is configured (`.env`). Otherwise, it reads a small snapshot in `app/data/`, and it also falls back to the snapshot if Snowflake cannot be reached. Each page says which source it used. The snapshot contains only what the app displays. Refresh it after a dbt build or a new forecast:
+The app reads Snowflake when it is configured (`.env`). Otherwise, or if Snowflake cannot be reached, it reads a small **snapshot** of what it displays. Each page says which source it used.
+
+**The snapshot is not published in this repository.** It lives in a separate **private** GitHub repository, cloned locally as `app/data/` (git-ignored here).
+- **Locally**, the app reads `app/data/`.
+- **On Streamlit Community Cloud**, it downloads the snapshot from the private repository with a read-only token. The token is stored in the app's secrets (`CLIO_DATA_REPO`, `CLIO_DATA_TOKEN`), never in the code. The files are downloaded again only when the snapshot changes.
+
+Refresh and publish the snapshot after a dbt build or a new forecast:
 
 ```bash
 uv run python app/export_snapshot.py
+cd app/data && git add -A && git commit -m "Snapshot <date>" && git push
 ```
 
 To test the snapshot locally: `CLIO_DATA_SOURCE=snapshot uv run streamlit run app/streamlit_app.py`.
 
-**Publishing on Streamlit Community Cloud** (free): sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create an app from this repository, and set the main file path to `app/streamlit_app.py`. The hosted app installs only `app/requirements.txt` and reads the committed snapshot, so it needs no credentials. Never add Snowflake secrets to a public app.
+**Publishing on Streamlit Community Cloud** (free): sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create an app from this repository, and set the main file path to `app/streamlit_app.py`. The hosted app installs only `app/requirements.txt`. In the app's **Settings → Secrets**, add:
+
+```toml
+CLIO_DATA_REPO = "<owner>/<private-data-repo>"
+CLIO_DATA_TOKEN = "<fine-grained token with read-only access to that repository's contents>"
+```
+
+Never add Snowflake credentials to a public app.
+
+### 12. Yearly refresh
+
+When UCDP releases a new version (usually around June), follow **[docs/refresh.md](docs/refresh.md)**: download and load the new files, rebuild with dbt, **score the previous forecast** against what happened, produce the next forecast with notebook 05, and update the app snapshot. Notebooks 04 and 06 are the evaluation record and are not re-run in a routine refresh.
 
 ---
 
@@ -301,6 +321,7 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - **Conflict history is the strongest predictor.** In notebook 04, each year is forecast by a model retrained only on earlier years. On the locked test period (2017–2024, 25 onsets), a logistic regression on three conflict-history features reaches a **PR-AUC of 0.34** (a random model scores 0.02) and puts 80% of onsets in each year's top-20 list.
 - **Structural features do not reliably improve the one-year forecast.** No model with structural features (logistic regression, LightGBM, ensembles) beats conflict history on PR-AUC on the test, even though they led on validation. The best ensemble ranks slightly better (ROC-AUC 0.93, 84% of onsets in the top 20) and catches some onsets after a long peace that history misses.
 - **A five-year horizon does not change this.** Forecasting onset within five years (notebook 06), structural features again give no reliable gain: the small difference from conflict history changes sign between the validation and test periods, and they do not help for long-peaceful countries.
+- **On this question, the models outrank VIEWS**, the reference system for forecasting political violence (notebook 07). On the civil conflict onsets of 2022–2025, they reach a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts, whose top places go to violence that is not a new civil conflict (the war in Ukraine, for example). With only 10 onsets, and VIEWS built for a different target, this is suggestive rather than conclusive.
 - **The level PSI carries a moderate signal.** The onset rate rises from 1.1% in the lowest PSI quintile to 4.0% in the highest (ROC-AUC 0.61). Several of its own components do better on their own, however: youth bulge (0.72) and political corruption (0.71).
 - **The dynamic PSI has no signal one year ahead** (AUC 0.49). Turchin's theory describes pressures that build over decades. The exact year of an onset depends on short-term triggers that the panel does not capture.
 - **Missing data is not random.** Countries in conflict (Somalia, Afghanistan, Syria, South Sudan…) are among the least covered. Missingness is therefore kept and flagged, not silently imputed.
@@ -317,7 +338,8 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - [x] **Phase 6**: modeling. Rolling-origin evaluation, baselines, logistic regression, LightGBM with SHAP, ensembles, a recalibration check, MLflow tracking, and a single run on the locked test period. Comparison with VIEWS forecasts is moved to the extensions.
 - [x] **Phase 7**: output and communication. The 2026 forecast (ensemble E2) is in Snowflake and in the app's **Risk forecast** page, with a map, a watch list, and a country lookup showing what drives each forecast. The [write-up](docs/write_up.md) covers method, results and limitations.
 - [x] Extension: five-year horizon (onset within 5 years, notebook 06). Structural features give no reliable gain over conflict history at this horizon either.
-- [ ] Extensions: comparison with VIEWS forecasts, interstate dyad-years, country-month data, sub-national units, a PSI deep dive for France
+- [x] Extension: comparison with VIEWS (notebook 07). On civil conflict onsets in 2022–2025, this project's models rank the onsets higher than VIEWS's fatality forecasts (10 onsets, so suggestive only).
+- [ ] Extensions: score the 2026 forecasts (both systems) with UCDP 27.1, interstate dyad-years, country-month data, sub-national units, a PSI deep dive for France
 
 ---
 

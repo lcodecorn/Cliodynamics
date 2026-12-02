@@ -3,8 +3,12 @@
 The snapshot lets the app run without Snowflake: on Streamlit Community Cloud, or after the Snowflake
 trial ends. Only what the app displays is exported (see QUERIES in data_source.py), not the full panel.
 
-Run from the project root after a dbt build or a new forecast (notebook 05):
+app/data/ is a clone of a separate private GitHub repository and is ignored by this one. The hosted app
+downloads the snapshot from that private repository (see data_source.py).
+
+Run from the project root after a dbt build or a new forecast (notebook 05), then publish the snapshot:
     uv run python app/export_snapshot.py
+    cd app/data && git add -A && git commit -m "Snapshot <date>" && git push
 """
 import decimal
 import json

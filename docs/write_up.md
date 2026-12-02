@@ -12,12 +12,13 @@ This project builds a country-year panel of conflict history and structural indi
 - **The chosen model is E2**, an average of a logistic regression with structural features and LightGBM on conflict history. It ranked countries best in both evaluation periods (ROC-AUC 0.91 and 0.93). It produces the **2026 forecast**: about 3.5 expected onsets among the 142 countries without civil conflict in 2025, led by Chad, Uganda and Russia.
 - **Composite indices are weaker than their parts.** The Political Stress Index has a moderate signal (AUC 0.61), below some of its own components, and its "rising pressure" version has none one year ahead. Turchin's theory describes pressures that build over decades, while the exact year of an onset depends on triggers that annual data does not capture.
 - **A five-year horizon does not change the picture.** Forecasting onset within five years, where structural pressure should matter more, structural features again give no reliable gain over conflict history. The direction of the small, non-significant difference flips between periods, and the features do not help for long-peaceful countries either (section 8).
+- **On this project's question, it outranks VIEWS**, the reference system for forecasting political violence. On the onsets of 2022–2025, its models reach a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts. VIEWS's top places go to violence that is not a new civil conflict, such as the war in Ukraine. With only 10 onsets, this is suggestive rather than conclusive, and VIEWS is built for a different target (section 9).
 
 ---
 
 ## 1. Question and approach
 
-**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 9).
+**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 10).
 
 **Unit and sample.** Country-years from 1990. A country already in civil conflict in year *t* cannot have an onset, so it is excluded from the onset sample. Training an onset model on those years would teach it that being at war predicts peace. This leaves **4,933 at-risk country-years and 152 onsets (3.1%)**.
 
@@ -186,7 +187,30 @@ The one-year results leave one fair objection: structural pressure builds over y
 
 Across two horizons and four evaluation periods, structural indicators never reliably add to conflict history. They carry real information, but it largely duplicates what past violence already says. This matches a common finding in conflict forecasting, where past violence and its neighborhood are the strongest predictors.
 
-## 9. Limitations
+## 9. Comparison with VIEWS
+
+[VIEWS](https://viewsforecasting.org) (Uppsala University and PRIO) publishes monthly forecasts of state-based conflict fatalities for every country. Notebook 07 compares its forecasts with this project's test-period forecasts, on the same at-risk country-years. Each forecast year 2022–2025 uses the VIEWS run made with data up to the previous December, scored on the onsets of this project's target.
+
+The two systems forecast different things: civil conflict onsets per year here, fatalities in all state-based violence (wars between states included) per month for VIEWS. So only **ranking metrics** are compared, with VIEWS's expected yearly fatalities as its score.
+
+![PR-AUC of both systems, 2022–2025](figures/views_comparison.png)
+
+- **On civil conflict onsets, this project's models rank the onsets higher.**
+  - VIEWS reaches a PR-AUC of 0.12. This project's models reach 0.26 to 0.42, with ROC-AUC 0.89–0.90 against 0.85.
+  - Every system caught 7 of the 10 onsets in its yearly top 20, so the difference is at the very top of the list.
+  - Without the country-years of wars between states (8 onsets left), every model here except B1 is significantly better than VIEWS. For example, E2 is +0.16 (interval +0.03 to +0.41).
+- **VIEWS's first places go to violence that is not a new civil conflict:**
+  - the war in Ukraine;
+  - countries with state-based fatalities but no civil conflict onset, such as Mexico, Brazil, Tanzania and Lebanon.
+  
+  VIEWS also ranked some onsets low: Uganda 2022 was 30th, against 3rd for E2. It did better on Benin 2022 (11th, against 32nd).
+- **This is not a verdict on VIEWS.**
+  - It is built for a different target, which it would be evaluated on differently.
+  - The comparison favors this project's models: they use final, revised yearly data and assume it is available at year end, while VIEWS uses the monthly data available at the time.
+  - 10 onsets are very few.
+- **The 2026 forecasts agree only loosely.** Rank correlation is 0.25, with 12 of the top 20 in common. Both put Chad, Uganda, Russia, Ukraine and Algeria in their top 10. Scoring both once UCDP 27.1 is out will give a comparison where neither had information about the outcome.
+
+## 10. Limitations
 
 - **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. The conclusions are about what is *not* demonstrated as much as about what is.
 - **Civil conflict only.**
@@ -197,9 +221,9 @@ Across two horizons and four evaluation periods, structural indicators never rel
 - **Annual data cannot see triggers.** Coups, contested elections, spillover from a neighbor's insurgency (Benin and Togo in 2022) or short cross-border incursions happen within a year and are not in the panel.
 - **Contributions are not causes.** Correlated features share their weight, so a feature's contribution describes the model's reasoning, not the effect of that variable.
 
-## 10. Next steps
+## 11. Next steps
 
-1. **Comparison with VIEWS**, the reference forecasting system for political violence, at country level.
+1. **Score the 2026 forecasts** of this project and of VIEWS once UCDP 27.1 is published ([refresh.md](refresh.md), step 4).
 2. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
 3. **Other units of analysis** (sub-national regions, ethnic groups), where structural grievances can be matched to the groups that actually rebel. Also more direct measures of Turchin's pressures, such as real wages and elite overproduction.
 4. **Interstate conflict** as a separate target, at the level of pairs of countries.
@@ -210,7 +234,8 @@ The [README](../README.md) describes the setup: Snowflake, dbt and the data down
 - [03_cliodynamic_indices.ipynb](../notebooks/03_cliodynamic_indices.ipynb): the indices;
 - [04_modeling.ipynb](../notebooks/04_modeling.ipynb): evaluation and models, all runs tracked in MLflow;
 - [05_forecast_2026.ipynb](../notebooks/05_forecast_2026.ipynb): the forecast;
-- [06_five_year_horizon.ipynb](../notebooks/06_five_year_horizon.ipynb): the five-year horizon, with runs tracked in the MLflow experiment `conflict-onset-5y`.
+- [06_five_year_horizon.ipynb](../notebooks/06_five_year_horizon.ipynb): the five-year horizon, with runs tracked in the MLflow experiment `conflict-onset-5y`;
+- [07_views_comparison.ipynb](../notebooks/07_views_comparison.ipynb): the comparison with VIEWS. VIEWS data (CC BY-NC) is downloaded from its API into `data/raw/views/`, which is not committed.
 
 ## References
 
