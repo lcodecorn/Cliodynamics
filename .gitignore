@@ -2,8 +2,9 @@
 *.p8
 *.pem
 
-# Raw and processed data (download from the providers, see docs/sources.md)
-data/
+# Raw and processed data (download from the providers, see docs/sources.md).
+# Anchored to the root: app/data/ holds the app's published snapshot and is committed.
+/data/
 
 # Python
 .venv/

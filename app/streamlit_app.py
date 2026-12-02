@@ -1,20 +1,16 @@
-"""Conflict history explorer: first Streamlit page (runs locally).
+"""Conflict history explorer: first page of the app.
 
 Run from the project root:
     uv run streamlit run app/streamlit_app.py
+Reads Snowflake when it is configured, otherwise the snapshot in app/data/ (see data_source.py).
 """
-import sys
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "ingestion"))
-from sf import query_df  # noqa: E402
+from data_source import load
 
 st.set_page_config(page_title="Conflict history", layout="wide")
 
@@ -36,11 +32,11 @@ INDICATORS = {
 }
 
 
-@st.cache_data(ttl=3600, show_spinner="Loading the panel from Snowflake…")
-def load_panel() -> pd.DataFrame:
-    cols = ["iso3", "country_name", "year", "conflict_t", "civil_war_t", "interstate_conflict_t",
-            *INDICATORS.values()]
-    df = query_df(f"select {', '.join(dict.fromkeys(cols))} from MARTS.FCT_COUNTRY_YEAR_PANEL")
+@st.cache_data(ttl=3600, show_spinner="Loading the panel…")
+def load_panel() -> tuple[pd.DataFrame, str]:
+    df, source = load("panel")
+    missing = {"conflict_t", "civil_war_t", "interstate_conflict_t", *INDICATORS.values()} - set(df.columns)
+    assert not missing, f"Add {missing} to QUERIES['panel'] in data_source.py"
     for col in df.columns.difference(["iso3", "country_name"]):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df = df.sort_values(["iso3", "year"])
@@ -52,14 +48,14 @@ def load_panel() -> pd.DataFrame:
     previous = df.groupby("iso3")["conflict_t"].shift()
     df["onset_this_year"] = (df["conflict_t"] == 1) & (previous == 0)
     # Names of the states at war, e.g. "Russia (Soviet Union) vs Ukraine" (one row per country-year with a war)
-    wars = query_df("select iso3, year, interstate_conflicts from MARTS.FCT_INTERSTATE_CONFLICT_COUNTRY_YEAR")
+    wars, _ = load("interstate_conflicts")
     wars["year"] = pd.to_numeric(wars["year"])
     df = df.merge(wars, on=["iso3", "year"], how="left")
     df["war_with_another_state"] = df["interstate_conflicts"].fillna("No")
-    return df
+    return df, source
 
 
-panel = load_panel()
+panel, data_source_used = load_panel()
 years = sorted(panel["year"].unique())
 
 st.title("Conflict history")
@@ -67,7 +63,7 @@ st.caption(
     "Civil armed conflict (UCDP/PRIO, at least 25 battle-related deaths in a year), "
     f"{years[0]}–{years[-1]}. Wars between states (UCDP interstate conflicts, for example Russia–Ukraine "
     "since 2022) are shown separately as \"Interstate war only\" when the country has no civil conflict "
-    "that year. Source: `MARTS.FCT_COUNTRY_YEAR_PANEL`."
+    f"that year. Source: `MARTS.FCT_COUNTRY_YEAR_PANEL`. Data: {data_source_used}."
 )
 
 # Controls in one row above the charts

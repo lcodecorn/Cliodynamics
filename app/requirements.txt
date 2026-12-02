@@ -1,0 +1,8 @@
+# Dependencies of the Streamlit app only, for Streamlit Community Cloud.
+# The hosted app reads the snapshot in app/data/, so it needs no Snowflake driver, dbt or ML libraries.
+# Versions match uv.lock (the full project environment).
+streamlit==1.67.0
+pandas==2.3.3
+numpy==2.5.5
+plotly==7.2.0
+pyarrow==26.0.1

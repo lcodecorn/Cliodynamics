@@ -78,8 +78,12 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 .
 ├── app/
 │   ├── streamlit_app.py          Conflict history explorer (map, trends, country profiles)
-│   └── pages/
-│       └── 2_Risk_forecast_2026.py   2026 onset risk: map, watch list, per-country drivers
+│   ├── pages/
+│   │   └── 2_Risk_forecast_2026.py   2026 onset risk: map, watch list, per-country drivers
+│   ├── data_source.py            reads Snowflake when configured, otherwise the snapshot below
+│   ├── export_snapshot.py        exports what the app displays from Snowflake to app/data/
+│   ├── data/                     Parquet snapshot used without Snowflake (and its sources)
+│   └── requirements.txt          app-only dependencies, for Streamlit Community Cloud
 ├── dbt/war_prediction/           dbt project
 │   ├── macros/                   cliodynamic_index, cow_to_gw, schema naming, feature lists
 │   ├── models/
@@ -249,6 +253,18 @@ Runs are tagged by `stage` (`validation`, `test`, `forecast`), `role` (`baseline
 ### 10. Produce the forecast
 
 `05_forecast_2026.ipynb` trains the chosen model (ensemble E2) on every year with a known outcome. It forecasts the next year's onsets and writes them to `ML.ONSET_FORECAST` in Snowflake, which the app's **Risk forecast** page reads. Run notebook 04 first: the forecast notebook checks its settings against the E2 run that notebook 04 logged on the test period in MLflow. It also checks that it reproduces that run's test forecasts.
+
+### 11. Run the app without Snowflake, and publish it
+
+The app reads Snowflake when it is configured (`.env`). Otherwise, it reads a small snapshot in `app/data/`, and it also falls back to the snapshot if Snowflake cannot be reached. Each page says which source it used. The snapshot contains only what the app displays. Refresh it after a dbt build or a new forecast:
+
+```bash
+uv run python app/export_snapshot.py
+```
+
+To test the snapshot locally: `CLIO_DATA_SOURCE=snapshot uv run streamlit run app/streamlit_app.py`.
+
+**Publishing on Streamlit Community Cloud** (free): sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create an app from this repository, and set the main file path to `app/streamlit_app.py`. The hosted app installs only `app/requirements.txt` and reads the committed snapshot, so it needs no credentials. Never add Snowflake secrets to a public app.
 
 ---
 

@@ -1,7 +1,8 @@
 """Risk forecast page: probability of a civil conflict onset next year, by country.
 
 Reads ML.ONSET_FORECAST, written by notebooks/05_forecast_2026.ipynb (ensemble E2, with the
-conflict-history model B2 as the reference). Runs as the second page of the app:
+conflict-history model B2 as the reference), from Snowflake or from the snapshot in app/data/
+(see data_source.py). Runs as the second page of the app:
     uv run streamlit run app/streamlit_app.py
 """
 import sys
@@ -12,9 +13,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "ingestion"))
-from sf import query_df  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # app/, for data_source
+from data_source import load  # noqa: E402
 
 st.set_page_config(page_title="Risk forecast", layout="wide")
 
@@ -32,18 +32,17 @@ RAISES, LOWERS = "#e34948", "#2a78d6"  # feature contributions: raises / lowers 
 ODDS_TICKS = {-2.079: "÷8", -1.386: "÷4", -0.693: "÷2", 0.0: "×1", 0.693: "×2", 1.386: "×4", 2.079: "×8"}
 
 
-@st.cache_data(ttl=3600, show_spinner="Loading the forecast from Snowflake…")
-def load_forecast() -> pd.DataFrame:
-    df = query_df("select * from ML.ONSET_FORECAST", schema="ML")
+@st.cache_data(ttl=3600, show_spinner="Loading the forecast…")
+def load_forecast() -> tuple[pd.DataFrame, str]:
+    df, source = load("onset_forecast")
     for col in df.columns.difference(list(TEXT_COLUMNS)):
         df[col] = pd.to_numeric(df[col], errors="coerce")
-    return df
+    return df, source
 
 
 @st.cache_data(ttl=3600, show_spinner="Loading the feature contributions…")
 def load_contributions() -> pd.DataFrame:
-    df = query_df("select iso3, component, label, feature_group, value_text, contribution "
-                  "from ML.ONSET_FORECAST_CONTRIBUTIONS", schema="ML")
+    df, _ = load("onset_forecast_contributions")
     df["contribution"] = pd.to_numeric(df["contribution"], errors="coerce")
     return df
 
@@ -70,7 +69,7 @@ def hover_text(df: pd.DataFrame) -> list[str]:
     return [f"Value: {v}<br>Odds × {np.exp(c):.2f}" for v, c in zip(df["value_text"], df["contribution"])]
 
 
-forecast = load_forecast()
+forecast, data_source_used = load_forecast()
 at_risk = forecast[forecast["status"] == "at_risk"].sort_values("rank_e2")
 in_conflict = forecast[forecast["status"] == "in_conflict"].sort_values("country_name")
 at_war = at_risk[at_risk["interstate_war"] == 1]          # no civil conflict, but at war with another state
@@ -85,7 +84,7 @@ st.caption(
     f"starts in {forecast_year} in a country without civil conflict in {feature_year}. "
     f"Model: ensemble E2 (logistic regression on conflict history and structural features, averaged with "
     f"LightGBM on conflict history). Forecast made {forecast['created_at'].iloc[0]}, MLflow run `{run_id[:8]}`. "
-    f"Source: `ML.ONSET_FORECAST`."
+    f"Source: `ML.ONSET_FORECAST`. Data: {data_source_used}."
 )
 if not at_war.empty:
     st.warning(
