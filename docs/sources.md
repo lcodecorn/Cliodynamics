@@ -159,3 +159,37 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **Value cleaning (in staging):** WEO writes some numbers with a thousands separator (`1,234.5`) and missing values as `n/a` or `--`. Commas are removed and anything that is not a number becomes null.
 - **Estimates and projections:** for each country and series, the column `Estimates Start After` gives the last year of actual data (for example 2024 for Afghanistan, 2022 for Albania). Later values are IMF estimates or projections. In the April 2025 edition, **2025 is a projection for every country**. This is flagged by `weo_is_estimate` (see `definitions.md`). Past values are also revised in each edition, so they are not what was known at the time.
 - **Country matching:** the WEO `ISO` code is used as ISO3, except Kosovo, which WEO codes as `UVK` and is mapped to `XKX`. West Bank and Gaza (`WBG`), territories and microstates do not match the panel. WEO has no Czechoslovakia series (`CSK` 1990–1992 missing), and the IMF does not cover some non-member countries (for example North Korea and Cuba).
+
+---
+
+# Sources used only in the comparison with VIEWS
+
+These two sources are not loaded into Snowflake and are not part of the panel. Notebook 07 downloads them itself and caches them locally.
+
+## UCDP Georeferenced Event Dataset (GED)
+
+- **Citation:**
+  - Sundberg, Ralph & Erik Melander. 2013. "Introducing the UCDP Georeferenced Event Dataset." *Journal of Peace Research* 50(4): 523–532. https://doi.org/10.1177/0022343313484347
+  - Shawn Davies, Therése Pettersson, Magnus Öberg, Organized violence 1989–2025, and violent political protests, Journal of Peace Research, 2026. https://doi.org/10.1093/jopres/xjag046
+- **Provider:** Uppsala Conflict Data Program (UCDP), Uppsala University. ucdp.uu.se/downloads
+- **Version:** 26.1, the same release as the Armed Conflict Dataset above
+- **File:** `ged261-csv.zip` (contains `GEDEvent_v26_1.csv`), 417,968 events, coverage 1989 to 2025
+- **Downloaded:** 2026-12-05, by notebook 07 from `https://ucdp.uu.se/downloads/ged/ged261-csv.zip`
+- **Local path:** `data/raw/ucdp_ged/ged261-csv.zip` (not committed)
+- **Used in:** `notebooks/07_views_comparison.ipynb`, section 5, only
+- **Columns used:** `type_of_violence` (1 = state-based, kept), `country_id` (Gleditsch-Ward code of the country where the event occurred), `year`, `best` (best estimate of deaths)
+- **Why this source:** it is the event data VIEWS is trained on. Summing state-based deaths by the country where they occur gives an outcome on VIEWS's own definition. This differs from the Armed Conflict Dataset, which assigns a conflict to the country whose government or territory is contested and counts intrastate and interstate conflicts separately.
+- **Country matching:** `country_id` is matched directly to the panel's `gwcode`. Country-years with no state-based event count as 0 deaths.
+
+## VIEWS forecasts
+
+- **Citation:** Hegre, Håvard et al. 2019. "ViEWS: A political violence early-warning system." *Journal of Peace Research* 56(2): 155–174. https://doi.org/10.1177/0022343319823860
+- **Provider:** VIEWS (Violence & Impacts Early-Warning System), Uppsala University and PRIO. viewsforecasting.org, API at `https://api.viewsforecasting.org`
+- **License:** CC BY-NC (non-commercial)
+- **Runs:** country-month (`cm`), state-based violence (`sb`), one run per forecast year, each made with data up to December of the previous year: `fatalities001_2021_12_t01` (forecast year 2022), `fatalities001_2022_12_t01` (2023), `fatalities002_2023_12_t01` (2024), `fatalities002_2024_12_t01` (2025), `fatalities003_2025_12_t01` (2026)
+- **Files:** `<run>_cm_sb.csv`, one per run, downloaded page by page from the API
+- **Downloaded:** 2026-12-02, by notebook 07
+- **Local path:** `data/raw/views/` (not committed)
+- **Used in:** `notebooks/07_views_comparison.ipynb` only
+- **Columns used:** predicted fatalities per month (`main_mean`, or `sc_cm_sb_main` on a log scale, ln(1 + fatalities), in the `fatalities001` runs) and the monthly probability of 25 or more battle deaths (`main_dich` or `sc_cm_sb_dich_main`). The notebook sums the 12 monthly predictions into a yearly score.
+- **Country matching:** by the `gwcode` column, which uses Gleditsch-Ward codes.

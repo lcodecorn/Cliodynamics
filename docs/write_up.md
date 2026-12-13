@@ -12,7 +12,11 @@ This project builds a country-year panel of conflict history and structural indi
 - **The chosen model is E2**, an average of a logistic regression with structural features and LightGBM on conflict history. It ranked countries best in both evaluation periods (ROC-AUC 0.91 and 0.93). It produces the **2026 forecast**: about 3.5 expected onsets among the 142 countries without civil conflict in 2025, led by Chad, Uganda and Russia.
 - **Composite indices are weaker than their parts.** The Political Stress Index has a moderate signal (AUC 0.61), below some of its own components, and its "rising pressure" version has none one year ahead. Turchin's theory describes pressures that build over decades, while the exact year of an onset depends on triggers that annual data does not capture.
 - **A five-year horizon does not change the picture.** Forecasting onset within five years, where structural pressure should matter more, structural features again give no reliable gain over conflict history. The direction of the small, non-significant difference flips between periods, and the features do not help for long-peaceful countries either (section 8).
-- **On this project's question, it outranks VIEWS**, the reference system for forecasting political violence. On the onsets of 2022–2025, its models reach a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts. VIEWS's top places go to violence that is not a new civil conflict, such as the war in Ukraine. With only 10 onsets, this is suggestive rather than conclusive, and VIEWS is built for a different target (section 9).
+- **On one narrow task, its models rank onsets higher than VIEWS**, the reference system for forecasting political violence. The task is spotting new conflicts among countries at peace, not what VIEWS is built for: forecasting fatalities, most of which occur in ongoing wars (section 9).
+  - **On this project's target** (civil conflict onsets of 2022–2025): a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts.
+  - **On VIEWS's own definition**, built from UCDP's event data: 0.18–0.24 against 0.08.
+  - **With real-time data**, using only what was published when each forecast would have been made, as VIEWS did, the gap remains.
+  - **The result is suggestive, not conclusive.** It rests on 10–11 onsets, with wide uncertainty intervals.
 
 ---
 
@@ -198,16 +202,23 @@ The two systems forecast different things: civil conflict onsets per year here, 
 - **On civil conflict onsets, this project's models rank the onsets higher.**
   - VIEWS reaches a PR-AUC of 0.12. This project's models reach 0.26 to 0.42, with ROC-AUC 0.89–0.90 against 0.85.
   - Every system caught 7 of the 10 onsets in its yearly top 20, so the difference is at the very top of the list.
-  - Without the country-years of wars between states (8 onsets left), every model here except B1 is significantly better than VIEWS. For example, E2 is +0.16 (interval +0.03 to +0.41).
-- **VIEWS's first places go to violence that is not a new civil conflict:**
+  - Without the country-years of wars between states (8 onsets left), the 90% interval of the difference from VIEWS excludes zero for every model except B1. For example, E2 is +0.16 (interval +0.03 to +0.41). With 8 onsets, and several models, outcomes and aggregations compared, this is weak evidence.
+- **VIEWS's first places go to violence that is not a new civil conflict, or to none at all:**
   - the war in Ukraine;
-  - countries with state-based fatalities but no civil conflict onset, such as Mexico, Brazil, Tanzania and Lebanon.
+  - Lebanon, where Israel and Hezbollah fight, but which UCDP's conflict dataset codes under Israel, the government contested;
+  - Mexico, Brazil and Tanzania, where no state-based deaths followed (see the re-test below).
   
   VIEWS also ranked some onsets low: Uganda 2022 was 30th, against 3rd for E2. It did better on Benin 2022 (11th, against 32nd).
+- **Re-tested on VIEWS's own definition, the result holds.** The comparison above scores VIEWS on this project's target. Notebook 07 also scores the same forecasts on an outcome built from the **UCDP Georeferenced Event Dataset (GED)**, the event data VIEWS is trained on: 25 or more state-based deaths located in the country in the year, after fewer than 25 the year before. Wars between states count, and deaths count in the country where they occur.
+  - The two definitions agree on only 5 onsets. GED adds clashes between states (Armenia and Tajikistan 2022, Cambodia 2025), the war in Ukraine reaching Russia (2022) and the fighting in Lebanon (2023). It drops Rwanda 2022, whose fighting with the FDLR was mostly in DR Congo.
+  - On the GED outcome (551 country-years, 11 onsets), this project's models reach a PR-AUC of 0.18–0.24, against 0.08 for VIEWS. For every model except B1, the 90% interval of the difference excludes zero, but only just. For example, E2 is +0.12 (interval +0.03 to +0.35) and B2 +0.11 (+0.02 to +0.26).
+  - Pooling the four years into one ranking hurts VIEWS most, because its overall level changes between runs and model generations. Averaging the PR-AUC of each year instead doubles VIEWS's score, which stays the lowest on the GED outcome (0.12, against 0.23 for E2 and B2).
+  - VIEWS's top places also miss on its own definition. Mexico (1st in 2023 and 2025), Brazil (top 3 every year), Venezuela and Ecuador had no state-based deaths the next year. Mexico, Brazil and Ecuador have heavy non-state, criminal violence in GED, but the comparison cannot show whether that is why VIEWS ranks them high.
 - **This is not a verdict on VIEWS.**
-  - It is built for a different target, which it would be evaluated on differently.
-  - The comparison favors this project's models: they use final, revised yearly data and assume it is available at year end, while VIEWS uses the monthly data available at the time.
-  - 10 onsets are very few.
+  - It is built to forecast fatalities, most of which occur in ongoing wars, and is evaluated on that. Countries at peace, the only rows scored here, are a small part of that task. The GED re-test removes the difference in definitions, not the difference in purpose.
+  - Notebook 07 uses this project's backtest forecasts, built from final, revised data, while VIEWS used the monthly data available at the time. Notebook 08 removes that advantage. Its forecasts use only the UCDP releases and preliminary event data available in January of each year, with structural data lagged to their publication. With these forecasts, the gap remains: E2 scores 0.41 against 0.12.
+  - Ranking countries by state-based deaths in the previous year, with no model, also does better than VIEWS with final data (0.16). With the data available at the time, it only matches VIEWS (0.13).
+  - 10 or 11 onsets are very few.
 - **The 2026 forecasts agree only loosely.** Rank correlation is 0.25, with 12 of the top 20 in common. Both put Chad, Uganda, Russia, Ukraine and Algeria in their top 10. Scoring both once UCDP 27.1 is out will give a comparison where neither had information about the outcome.
 
 ## 10. Limitations
@@ -215,8 +226,9 @@ The two systems forecast different things: civil conflict onsets per year here, 
 - **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. The conclusions are about what is *not* demonstrated as much as about what is.
 - **Civil conflict only.**
   - Wars between states are outside the target. Russia and Ukraine, at war since 2022, count as "without civil conflict": their probability is the risk of a new civil conflict on their territory. The app flags these countries and names the states at war.
-  - Conflicts are assigned to the country where they take place, so a conflict in a state that disappeared before 1990 (South Vietnam, South Yemen) is not in its successor's history.
-- **Data revisions.** The panel holds the latest revision of each source, not the values known at the time. Real-time performance would be somewhat lower.
+  - Conflicts are assigned to the country whose government or territory is contested (UCDP's conflict location), not to every country where the fighting takes place. A conflict fought mostly abroad, such as Rwanda's with the FDLR in DR Congo, counts for Rwanda only.
+  - A conflict in a state that disappeared before 1990 (South Vietnam, South Yemen) is not in its successor's history.
+- **Data revisions.** The panel holds the latest revision of each source, not the values known at the time. A real-time backtest (notebook 08) applies the publication delays and uses the UCDP releases of the time. It finds no loss for the conflict-history models, but its 11 onsets cannot rule out a small one. It cannot undo revisions of the structural sources, whose past versions are not in the project.
 - **Projected and lagged inputs.** For the most recent year, population and fiscal data are projections, ethnic-power data is carried forward from 2021, and some variables are filled from earlier years.
 - **Annual data cannot see triggers.** Coups, contested elections, spillover from a neighbor's insurgency (Benin and Togo in 2022) or short cross-border incursions happen within a year and are not in the panel.
 - **Contributions are not causes.** Correlated features share their weight, so a feature's contribution describes the model's reasoning, not the effect of that variable.
@@ -235,7 +247,8 @@ The [README](../README.md) describes the setup: Snowflake, dbt and the data down
 - [04_modeling.ipynb](../notebooks/04_modeling.ipynb): evaluation and models, all runs tracked in MLflow;
 - [05_forecast_2026.ipynb](../notebooks/05_forecast_2026.ipynb): the forecast;
 - [06_five_year_horizon.ipynb](../notebooks/06_five_year_horizon.ipynb): the five-year horizon, with runs tracked in the MLflow experiment `conflict-onset-5y`;
-- [07_views_comparison.ipynb](../notebooks/07_views_comparison.ipynb): the comparison with VIEWS. VIEWS data (CC BY-NC) is downloaded from its API into `data/raw/views/`, which is not committed.
+- [07_views_comparison.ipynb](../notebooks/07_views_comparison.ipynb): the comparison with VIEWS. VIEWS data (CC BY-NC) is downloaded from its API into `data/raw/views/`, and UCDP GED 26.1 from ucdp.uu.se into `data/raw/ucdp_ged/`. Neither is committed.
+- [08_realtime_backtest.ipynb](../notebooks/08_realtime_backtest.ipynb): the real-time backtest, with runs tracked in the MLflow experiment `conflict-onset-realtime`. It needs the archived UCDP releases downloaded by `ingestion/download_ucdp_vintages.py` into `data/raw/ucdp_vintages/`, which are not committed.
 
 ## References
 
@@ -245,3 +258,4 @@ The [README](../README.md) describes the setup: Snowflake, dbt and the data down
 - Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).
 - Urdal, H. (2006). "A Clash of Generations? Youth Bulges and Political Violence." *International Studies Quarterly* 50(3).
 - Hegre, H. et al. (2019). "ViEWS: A political violence early-warning system." *Journal of Peace Research* 56(2).
+- Sundberg, R. & Melander, E. (2013). "Introducing the UCDP Georeferenced Event Dataset." *Journal of Peace Research* 50(4).

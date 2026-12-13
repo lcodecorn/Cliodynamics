@@ -15,6 +15,7 @@ How to update the data, the forecast and the app when new data is released.
 | EPR Core | Irregular | `ingestion/load_epr.py`: `VERSION`, `SRC` |
 | COW Direct Contiguity | Rarely | `ingestion/load_cow_contiguity.py`: `VERSION`, `SRC` |
 | Gleditsch-Ward list | Rarely | `ingestion/build_crosswalk.py`, then the dbt seed |
+| UCDP GED (comparison with VIEWS only) | Yearly, with the Armed Conflict Dataset | `notebooks/07_views_comparison.ipynb`, section 5: `GED_URL`, `GED_ZIP` (see step 4) |
 
 Not every source needs a new version each year. A refresh is worth doing as soon as the new UCDP version is out.
 
@@ -91,6 +92,28 @@ if 0 < len(onsets) < len(scored):
 
 **VIEWS's forecast for the same year** was already downloaded by notebook 07 (`data/raw/views/`). To score it too, add the forecast year to `RUNS` in notebook 07 if needed, then follow the same approach as the snippet above: rank VIEWS's expected fatalities among the same at-risk countries.
 
+**Both forecasts on VIEWS's own definition (UCDP GED).** Notebook 07 also scores both systems on an outcome built from UCDP's event data: 25 or more state-based deaths located in the country in the year, after fewer than 25 the year before (section 5 of the notebook). To score the previous forecast this way:
+
+1. **Point notebook 07 to the new GED release.** GED comes out with the Armed Conflict Dataset, and version 27.1 adds 2026. In section 5, change the version in `GED_URL` and `GED_ZIP` (for example `ged261-csv.zip` → `ged271-csv.zip`). The notebook downloads the new file on its next run. Check the file name on ucdp.uu.se/downloads first.
+2. **Run notebook 07** up to the end of section 6, which builds `both`: the forecasts of E2 and VIEWS for the countries at peace in the year before the forecast year.
+3. **Score both forecasts** in a new cell at the end:
+
+```python
+year = 2026  # the forecast year being scored
+assert ged["year"].max() >= year, "GED does not cover the forecast year yet"
+scored_ged = both.assign(ged_deaths_t=ged_deaths(both.assign(t=year - 1), "t"),
+                         ged_deaths_t1=ged_deaths(both.assign(t=year), "t"))
+scored_ged = scored_ged[scored_ged["ged_deaths_t"] < GED_THRESHOLD].copy()  # GED at risk
+scored_ged["ged_onset"] = (scored_ged["ged_deaths_t1"] >= GED_THRESHOLD).astype(int)
+print(f"{scored_ged['ged_onset'].sum()} GED onsets among {len(scored_ged)} countries")
+if 0 < scored_ged["ged_onset"].sum() < len(scored_ged):
+    for score in ["p_e2", "views_fatalities"]:
+        print(score, "PR-AUC", round(average_precision_score(scored_ged["ged_onset"], scored_ged[score]), 3))
+print(scored_ged[scored_ged["ged_onset"] == 1][["country_name", "rank_e2_common", "rank_views", "ged_deaths_t1"]])
+```
+
+This is the first comparison on VIEWS's definition where neither system had any information about the outcome. Update [sources.md](sources.md) with the new GED version and download date.
+
 With only a few onsets a year, PR-AUC and ROC-AUC for a single year are very noisy. The table of onsets and their ranks says more:
 - Were they in the top 20?
 - Did E2 rank them higher than B2?
@@ -155,6 +178,7 @@ Then commit, for example: `git commit -m "Refresh data to UCDP 27.1 and produce 
 - [ ] Loader settings updated; WPP projection cutoff updated if WPP changed
 - [ ] Loaders run; `dbt build` passes
 - [ ] Previous forecast scored and recorded (before the new forecast)
+- [ ] GED link in notebook 07 updated to the new release; both systems scored on the GED outcome
 - [ ] Panel cache deleted; notebook 05 run with `DATA_REFRESHED = True`; findings rewritten
 - [ ] Snapshot exported; app checked locally; pushed; live app checked
 - [ ] sources.md, data_quality.md, definitions.md, write-up and README updated

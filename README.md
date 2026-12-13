@@ -1,6 +1,21 @@
-# Cliodynamics: forecasting civil armed conflict
+# Cliodynamics: Global Conflict Risk Explorer
 
-A cliodynamics-inspired data project that builds a **country-year panel** of conflict history and structural indicators in **Snowflake** with **dbt**. The panel is the foundation for a model that predicts the **onset of civil armed conflict one year ahead**.
+**Which countries are most at risk of a new civil conflict next year, and do the slow-building pressures that historians describe help tell them apart?**
+
+Cliodynamics turns nine international datasets into a single view of **176 states from 1990 to 2025**: their conflict history, politics, economy, demography and public finances. On that foundation it forecasts the **onset of civil armed conflict one year ahead**, and puts the results in an interactive web app.
+
+### [Open the Global Conflict Risk Explorer](https://cliodynamics-3cvuyu74pekh7fzbdvnyhr.streamlit.app)
+
+| Page | What you can do |
+|---|---|
+| **Conflict history** | Move through 1990–2025 on a world map. Each year shows which countries were in civil conflict or at war, the new onsets, and the wars between states. Switch the map to the Political Stress Index, youth bulge, ethnic exclusion, democracy, infant mortality or years since the last conflict. Open any country's conflict timeline and indicators. |
+| **Risk forecast 2026** | See each country's estimated probability of a new civil conflict in 2026, on a map and in a ranked watch list. For any country, see which factors push its risk up or down. |
+
+The app needs no database, notebook or code: it is the layer meant for readers. The data warehouse, transformations and models behind it are described in the rest of this page. The method and results are in the **[write-up](docs/write_up.md)**.
+
+### The question
+
+> Can conflict history and structural-demographic indicators identify where a new civil armed conflict will break out one year ahead?
 
 The structural features follow Peter Turchin's *structural-demographic theory*. In that theory, political instability grows out of three interacting pressures:
 
@@ -8,9 +23,17 @@ The structural features follow Peter Turchin's *structural-demographic theory*. 
 - **Elite mobilization potential**: elite overproduction and intra-elite competition
 - **State fiscal distress**: debt, deficits and weak revenue
 
-These are combined into a **Political Stress Index (PSI)**, and its predictive signal is tested against the raw variables.
+These are combined into a **Political Stress Index (PSI)**, and its predictive signal is tested against the raw variables and against conflict history alone.
 
-**Live app:** [cliodynamics-3cvuyu74pekh7fzbdvnyhr.streamlit.app](https://cliodynamics-3cvuyu74pekh7fzbdvnyhr.streamlit.app). It has a conflict-history map since 1990 and the 2026 risk forecast, with what drives each country's risk. **Write-up:** [docs/write_up.md](docs/write_up.md).
+### What we found, in short
+
+- **Conflict history is the strongest signal.** Using it alone, a simple model puts 80% of the onsets of 2017–2024 in each year's top-20 list.
+- **Structural pressures carry real information, but do not reliably improve the forecast** beyond what past violence already says, one year or five years ahead.
+- **The PSI has a moderate signal, weaker than some of its own parts**, such as the youth bulge.
+
+Details and caveats are in [Findings so far](#findings-so-far).
+
+**What this is, and is not.** This is an exploratory research and forecasting project. Its probabilities are relative risk estimates from models tested on a few dozen onsets. It is not an operational early-warning system, and it does not replace expert analysis of any country.
 
 ---
 
@@ -18,12 +41,23 @@ These are combined into a **Political Stress Index (PSI)**, and its predictive s
 
 | | |
 |---|---|
+| **Product** | Global Conflict Risk Explorer, a Streamlit web app: conflict history since 1990 and the 2026 risk forecast |
 | **Unit of analysis** | Country-year |
 | **Coverage** | 176 states (Gleditsch-Ward list), 1990 to 2025 |
 | **Target** | Onset of civil armed conflict in *t+1* (UCDP/PRIO, at least 25 battle-related deaths a year), using only data available in *t* |
 | **Features** | About 60 columns: conflict history, neighbors in conflict, democracy and governance, economy, demography, ethnic exclusion, inequality, public finances, and cliodynamic indices |
 | **Stack** | Python (uv) · Snowflake · dbt Core · Jupyter · scikit-learn · LightGBM · SHAP · MLflow · Streamlit |
-| **Status** | Complete: data panel, cliodynamic indices, models evaluated on a locked test period, a 2026 forecast, a five-year-horizon extension, and an app online |
+| **Status** | Complete: data panel, cliodynamic indices, models evaluated on a locked test period, a 2026 forecast, a five-year-horizon extension, a real-time backtest, and an app online |
+
+## How it works
+
+1. **Collect:** Python loaders bring nine provider datasets into Snowflake (`ingestion/`).
+2. **Harmonize:** every source is mapped to one list of countries, the Gleditsch-Ward list of independent states.
+3. **Transform:** dbt builds the country-year panel, tested at each layer (`dbt/war_prediction/`).
+4. **Engineer:** conflict history, neighbors in conflict and the cliodynamic indices are derived in dbt.
+5. **Evaluate:** models are compared with time-aware validation and a locked test period, all tracked in MLflow (`notebooks/04`, `06`, `08`).
+6. **Forecast:** the chosen model writes the next year's forecast back to Snowflake (`notebooks/05`).
+7. **Explore:** the Streamlit app shows conflict history and the forecast (`app/`).
 
 ---
 
@@ -70,6 +104,8 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 | Inequality | World Inequality Database | 2026-11-26 | `wid_*` |
 | Public finances | IMF World Economic Outlook | April 2025 | `weo_*` |
 
+The comparison with VIEWS (notebook 07) also uses two sources outside the panel: **VIEWS forecasts** (country-month, from its API) and the **UCDP Georeferenced Event Dataset (GED) 26.1**. The notebook downloads both itself.
+
 **Flags for non-observed values.** Some values are projections, estimates or carried forward rather than observed: `wpp_is_projection`, `weo_is_estimate`, `epr_is_carried_forward` and `is_carried_forward` for borders. Each is flagged, so the modeling phase can decide how to treat them and avoid leaking a provider's own forecast into the model.
 
 ---
@@ -106,6 +142,7 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   ├── sf.py                     Snowflake helpers: connect, load_df, query_df
 │   ├── test_connection.py        connection smoke test
 │   ├── build_crosswalk.py        GW list → country crosswalk seed
+│   ├── download_ucdp_vintages.py archived UCDP releases for notebook 08 (→ data/raw/ucdp_vintages/)
 │   └── load_<source>.py          one loader per source → RAW schema
 ├── notebooks/                    each notebook is self-contained (its first code cell
 │   │                             loads the panel and sets the chart style)
@@ -116,7 +153,11 @@ Raw data is **not included** in this repository. Each file must be downloaded fr
 │   │                             LightGBM + SHAP, ensembles, locked test, all runs in MLflow
 │   ├── 05_forecast_2026.ipynb    2026 forecast with the chosen model → Snowflake ML.ONSET_FORECAST
 │   ├── 06_five_year_horizon.ipynb  onset within five years: same models, five-year gap, pre-registered test
-│   └── 07_views_comparison.ipynb   comparison with VIEWS forecasts on the same country-years (2022–2026)
+│   ├── 07_views_comparison.ipynb   comparison with VIEWS forecasts on the same country-years (2022–2026),
+│   │                               on this project's target and on VIEWS's own definition (UCDP GED)
+│   └── 08_realtime_backtest.ipynb  notebook 04's models re-run with only the data published at forecast time
+├── reports/                      audit of leakage, targets, evaluation and the VIEWS comparison
+├── src/cliodynamics/realtime.py  conflict features from any UCDP release, used by notebook 08
 ├── pyproject.toml / uv.lock      Python environment
 └── .env.example                  template for Snowflake credentials
 ```
@@ -321,7 +362,12 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - **Conflict history is the strongest predictor.** In notebook 04, each year is forecast by a model retrained only on earlier years. On the locked test period (2017–2024, 25 onsets), a logistic regression on three conflict-history features reaches a **PR-AUC of 0.34** (a random model scores 0.02) and puts 80% of onsets in each year's top-20 list.
 - **Structural features do not reliably improve the one-year forecast.** No model with structural features (logistic regression, LightGBM, ensembles) beats conflict history on PR-AUC on the test, even though they led on validation. The best ensemble ranks slightly better (ROC-AUC 0.93, 84% of onsets in the top 20) and catches some onsets after a long peace that history misses.
 - **A five-year horizon does not change this.** Forecasting onset within five years (notebook 06), structural features again give no reliable gain: the small difference from conflict history changes sign between the validation and test periods, and they do not help for long-peaceful countries.
-- **On this question, the models outrank VIEWS**, the reference system for forecasting political violence (notebook 07). On the civil conflict onsets of 2022–2025, they reach a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts, whose top places go to violence that is not a new civil conflict (the war in Ukraine, for example). With only 10 onsets, and VIEWS built for a different target, this is suggestive rather than conclusive.
+- **On one narrow task, the models rank onsets higher than VIEWS**, the reference system for forecasting political violence (notebook 07).
+  - **The task:** spotting civil-conflict onsets in 2022–2025 among countries at peace.
+  - **On this project's target:** a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts. Averaged year by year, VIEWS reaches 0.25.
+  - **On VIEWS's own definition** (UCDP's event data, GED): 0.18–0.24 against 0.08.
+  - **With real-time data** (notebook 08), the models use only what was published at the time, as VIEWS did. The gap remains: 0.41 for the ensemble against 0.12.
+  - **This is suggestive, not conclusive.** It rests on 10–11 onsets, and the uncertainty intervals are wide. The tasks also differ: VIEWS forecasts all state-based fatalities where they occur, most of them in ongoing wars, so this says nothing about VIEWS overall. Details in [reports/views_comparability_audit.md](reports/views_comparability_audit.md).
 - **The level PSI carries a moderate signal.** The onset rate rises from 1.1% in the lowest PSI quintile to 4.0% in the highest (ROC-AUC 0.61). Several of its own components do better on their own, however: youth bulge (0.72) and political corruption (0.71).
 - **The dynamic PSI has no signal one year ahead** (AUC 0.49). Turchin's theory describes pressures that build over decades. The exact year of an onset depends on short-term triggers that the panel does not capture.
 - **Missing data is not random.** Countries in conflict (Somalia, Afghanistan, Syria, South Sudan…) are among the least covered. Missingness is therefore kept and flagged, not silently imputed.
@@ -338,7 +384,8 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - [x] **Phase 6**: modeling. Rolling-origin evaluation, baselines, logistic regression, LightGBM with SHAP, ensembles, a recalibration check, MLflow tracking, and a single run on the locked test period. Comparison with VIEWS forecasts is moved to the extensions.
 - [x] **Phase 7**: output and communication. The 2026 forecast (ensemble E2) is in Snowflake and in the app's **Risk forecast** page, with a map, a watch list, and a country lookup showing what drives each forecast. The [write-up](docs/write_up.md) covers method, results and limitations.
 - [x] Extension: five-year horizon (onset within 5 years, notebook 06). Structural features give no reliable gain over conflict history at this horizon either.
-- [x] Extension: comparison with VIEWS (notebook 07). On civil conflict onsets in 2022–2025, this project's models rank the onsets higher than VIEWS's fatality forecasts (10 onsets, so suggestive only).
+- [x] Extension: comparison with VIEWS (notebook 07). On onsets in 2022–2025 among countries at peace, this project's models rank the onsets higher than VIEWS's fatality forecasts, on this project's target and on VIEWS's own definition built from UCDP GED (10 and 11 onsets).
+- [x] Extension: forensic audit and real-time backtest (`reports/`, notebook 08). The conflict-history models lose no skill when restricted to the data published at forecast time, and the gap over VIEWS remains on this narrow task.
 - [ ] Extensions: score the 2026 forecasts (both systems) with UCDP 27.1, interstate dyad-years, country-month data, sub-national units, a PSI deep dive for France
 
 ---
@@ -352,7 +399,7 @@ This repository contains **code and documentation only**. All data belongs to it
 - Turchin, P. (2003). *Historical Dynamics: Why States Rise and Fall*. Princeton University Press.
 - Goldstone, J. A. (1991). *Revolution and Rebellion in the Early Modern World*. University of California Press.
 - Urdal, H. (2006). "A Clash of Generations? Youth Bulges and Political Violence." *International Studies Quarterly* 50(3).
-- Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).s
+- Cederman, L.-E., Wimmer, A. & Min, B. (2010). "Why Do Ethnic Groups Rebel? New Data and Analysis." *World Politics* 62(1).
 
 ## License
 
