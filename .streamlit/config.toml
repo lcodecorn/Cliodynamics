@@ -1,0 +1,25 @@
+# Theme of the Streamlit app (app/). Streamlit reads this file from the folder it is started in: the project
+# root, locally (uv run streamlit run app/streamlit_app.py) and on Streamlit Community Cloud.
+# Colors follow the app's palette (app/common.py): red is conflict and its risk, neutrals everywhere else.
+
+[theme]
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFontWeights = [700, 650, 600, 600, 600, 600]
+baseRadius = "0.6rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#b0261f"
+backgroundColor = "#fcfcfb"
+secondaryBackgroundColor = "#f3f2ee"
+textColor = "#1a1a19"
+borderColor = "#e1e0d9"
+linkColor = "#b0261f"
+
+[theme.dark]
+primaryColor = "#e35a4c"
+backgroundColor = "#141413"
+secondaryBackgroundColor = "#1f1f1d"
+textColor = "#f0efec"
+borderColor = "#2c2c2a"
+linkColor = "#f08a7e"

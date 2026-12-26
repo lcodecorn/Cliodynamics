@@ -8,8 +8,10 @@ Cliodynamics turns nine international datasets into a single view of **176 state
 
 | Page | What you can do |
 |---|---|
-| **Conflict history** | Move through 1990–2025 on a world map. Each year shows which countries were in civil conflict or at war, the new onsets, and the wars between states. Switch the map to the Political Stress Index, youth bulge, ethnic exclusion, democracy, infant mortality or years since the last conflict. Open any country's conflict timeline and indicators. |
-| **Risk forecast 2026** | See each country's estimated probability of a new civil conflict in 2026, on a map and in a ranked watch list. For any country, see which factors push its risk up or down. |
+| **2026 outlook** | The 142 countries at peace in 2025, ranked by their risk of a new civil conflict in 2026: a risk map, a watch list comparing the full model with conflict history alone, the countries where structural data changes the ranking most, and the project's three findings. |
+| **Countries** | Any country's conflict history since 1990, its 2026 forecast and rank, the factors that push its risk up or down, and six indicators over time against the median of all countries. Shareable by URL (`?country=TCD`). |
+| **History** | Civil conflicts and wars between states on a world map, year by year since 1990. Switch the map to structural indicators, listed by how well each one alone ranks the next year's onsets. |
+| **Track record** | How the models did on the locked test period: where each of the 25 onsets of 2018–2025 ranked the year before, whether structural data improves on conflict history (one and five years ahead), the comparison with VIEWS, the audit and the method. |
 
 The app needs no database, notebook or code: it is the layer meant for readers. The data warehouse, transformations and models behind it are described in the rest of this page. The method and results are in the **[write-up](docs/write_up.md)**.
 
@@ -115,11 +117,11 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 ```
 .
 ├── app/
-│   ├── streamlit_app.py          Conflict history explorer (map, trends, country profiles)
-│   ├── pages/
-│   │   └── 2_Risk_forecast_2026.py   2026 onset risk: map, watch list, per-country drivers
+│   ├── streamlit_app.py          entry point: navigation and page layout
+│   ├── views/                    the four pages: overview, country, history, track_record
+│   ├── common.py                 shared data loading, display names, colors and chart styling
 │   ├── data_source.py            reads Snowflake when configured, otherwise the snapshot below
-│   ├── export_snapshot.py        exports what the app displays from Snowflake to app/data/
+│   ├── export_snapshot.py        exports what the app displays (Snowflake + MLflow evaluation record) to app/data/
 │   ├── data/                     (not in this repo) clone of the private repo holding the app's snapshot
 │   └── requirements.txt          app-only dependencies, for Streamlit Community Cloud
 ├── dbt/war_prediction/           dbt project
@@ -297,11 +299,11 @@ Runs are tagged by `stage` (`validation`, `test`, `forecast`), `role` (`baseline
 
 ### 10. Produce the forecast
 
-`05_forecast_2026.ipynb` trains the chosen model (ensemble E2) on every year with a known outcome. It forecasts the next year's onsets and writes them to `ML.ONSET_FORECAST` in Snowflake, which the app's **Risk forecast** page reads. Run notebook 04 first: the forecast notebook checks its settings against the E2 run that notebook 04 logged on the test period in MLflow. It also checks that it reproduces that run's test forecasts.
+`05_forecast_2026.ipynb` trains the chosen model (ensemble E2) on every year with a known outcome. It forecasts the next year's onsets and writes them to `ML.ONSET_FORECAST` in Snowflake, which the app's **2026 outlook** and **Countries** pages read. Run notebook 04 first: the forecast notebook checks its settings against the E2 run that notebook 04 logged on the test period in MLflow. It also checks that it reproduces that run's test forecasts.
 
 ### 11. Run the app without Snowflake, and publish it
 
-The app reads Snowflake when it is configured (`.env`). Otherwise, or if Snowflake cannot be reached, it reads a small **snapshot** of what it displays. Each page says which source it used.
+The app reads Snowflake when it is configured (`.env`). Otherwise, or if Snowflake cannot be reached, it reads a small **snapshot** of what it displays. The page footer says which source it used. The **Track record** page also reads the evaluation record of notebooks 04 and 06 (test-period forecasts and metrics), which `export_snapshot.py` takes from the local MLflow store: it exists only in the snapshot.
 
 **The snapshot is not published in this repository.** It lives in a separate **private** GitHub repository, cloned locally as `app/data/` (git-ignored here).
 - **Locally**, the app reads `app/data/`.
@@ -314,7 +316,9 @@ uv run python app/export_snapshot.py
 cd app/data && git add -A && git commit -m "Snapshot <date>" && git push
 ```
 
-To test the snapshot locally: `CLIO_DATA_SOURCE=snapshot uv run streamlit run app/streamlit_app.py`.
+If Snowflake is unavailable (for example after the trial ends), `uv run python app/export_snapshot.py --offline` builds the panel from the notebooks' cache (`data/processed/panel.parquet`) and keeps the other Snowflake tables from the current snapshot.
+
+To test the snapshot locally: `CLIO_DATA_SOURCE=snapshot uv run streamlit run app/streamlit_app.py`. The app's theme is in `.streamlit/config.toml`.
 
 **Publishing on Streamlit Community Cloud** (free): sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create an app from this repository, and set the main file path to `app/streamlit_app.py`. The hosted app installs only `app/requirements.txt`. In the app's **Settings → Secrets**, add:
 
@@ -382,7 +386,7 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - [x] **Phase 4**: exploratory analysis and first Streamlit page
 - [x] **Phase 5**: cliodynamic indices (level and dynamic)
 - [x] **Phase 6**: modeling. Rolling-origin evaluation, baselines, logistic regression, LightGBM with SHAP, ensembles, a recalibration check, MLflow tracking, and a single run on the locked test period. Comparison with VIEWS forecasts is moved to the extensions.
-- [x] **Phase 7**: output and communication. The 2026 forecast (ensemble E2) is in Snowflake and in the app's **Risk forecast** page, with a map, a watch list, and a country lookup showing what drives each forecast. The [write-up](docs/write_up.md) covers method, results and limitations.
+- [x] **Phase 7**: output and communication. The 2026 forecast (ensemble E2) is in Snowflake and in the app, with a map, a watch list, and country profiles showing what drives each forecast. The app was later redesigned around the findings, with a track-record page. The [write-up](docs/write_up.md) covers method, results and limitations.
 - [x] Extension: five-year horizon (onset within 5 years, notebook 06). Structural features give no reliable gain over conflict history at this horizon either.
 - [x] Extension: comparison with VIEWS (notebook 07). On onsets in 2022–2025 among countries at peace, this project's models rank the onsets higher than VIEWS's fatality forecasts, on this project's target and on VIEWS's own definition built from UCDP GED (10 and 11 onsets).
 - [x] Extension: forensic audit and real-time backtest (`reports/`, notebook 08). The conflict-history models lose no skill when restricted to the data published at forecast time, and the gap over VIEWS remains on this narrow task.

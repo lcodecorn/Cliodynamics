@@ -132,20 +132,20 @@ Record the result in the write-up, as the first truly out-of-sample check of the
    - replaces `ML.ONSET_FORECAST` and `ML.ONSET_FORECAST_CONTRIBUTIONS`.
 3. **Read the outputs.** The table of unpublished values in section 2 shows which variables were filled with each country's latest figure. Rewrite the findings cell: it describes the previous run.
 
-The notebook and the app page keep "2026" in their file names. The year shown in their titles and text comes from the data. Rename them (`05_forecast_<year>.ipynb`, `app/pages/2_Risk_forecast_<year>.py`) if you want the names to match. Then update the links in the README and in this file.
+The notebook keeps "2026" in its file name. The years shown in the app come from the data, except the "2026 outlook" label of the first page in `app/streamlit_app.py`. Rename them (`05_forecast_<year>.ipynb`, the page title) if you want the names to match. Then update the links in the README and in this file.
 
 **Do not re-run notebooks 04 and 06 in a routine refresh.** They are the evaluation record: models chosen on a validation period, then tested once on a locked period. Re-running them on new data would change those results, and choosing anything after seeing them would turn the test period into a second validation period. Re-evaluate deliberately, with a new locked period, every few years at most.
 
 ## 6. Update the app
 
 ```bash
-uv run python app/export_snapshot.py                               # writes app/data/ from Snowflake
+uv run python app/export_snapshot.py                               # writes app/data/ from Snowflake and MLflow
 CLIO_DATA_SOURCE=snapshot uv run streamlit run app/streamlit_app.py   # check the app on the snapshot
 ```
 
-On Windows PowerShell, set the variable first: `$env:CLIO_DATA_SOURCE = "snapshot"; uv run streamlit run app/streamlit_app.py`.
+On Windows PowerShell, set the variable first: `$env:CLIO_DATA_SOURCE = "snapshot"; uv run streamlit run app/streamlit_app.py`. Without Snowflake, add `--offline` to the export (see the README, step 11).
 
-Check both pages: the forecast year, the watch list, a country lookup, and a country at war with another state.
+Check every page: the forecast year and watch list (2026 outlook), a country at peace, one in civil conflict and one at war with another state (Countries), the latest year on the map (History), and the track record. Once the forecast has been scored (step 4), add the result to the **Track record** page, which announces it as the next check.
 
 Then **publish the snapshot to the private data repository** (`app/data/` is its local clone). The hosted app downloads it again on its next data load, within an hour at most. To apply it at once, use **Reboot** in the app's menu on Streamlit Community Cloud.
 

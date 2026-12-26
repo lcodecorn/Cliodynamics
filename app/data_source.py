@@ -12,7 +12,9 @@ CLIO_DATA_SOURCE forces a source: "snowflake", "snapshot" (local, then private r
 (private repository only). Optional: CLIO_DATA_REF (branch, default "main"), CLIO_DATA_PATH (folder in the
 repository, default its root).
 
-QUERIES is the single list of what the app reads: export_snapshot.py exports exactly these queries.
+QUERIES and EVALUATION_TABLES are the single list of what the app reads. export_snapshot.py exports
+QUERIES from Snowflake and EVALUATION_TABLES from the local MLflow store (the evaluation record of
+notebooks 04 and 06). The MLflow tables exist only in the snapshot, so they are always read from it.
 """
 import json
 import os
@@ -28,12 +30,14 @@ ROOT = APP_DIR.parent
 SNAPSHOT_DIR = APP_DIR / "data"
 REMOTE_CACHE = Path(tempfile.gettempdir()) / "cliodynamics_app_data"
 
+PANEL_COLUMNS = [
+    "iso3", "country_name", "region", "year", "conflict_t", "civil_war_t", "interstate_conflict_t",
+    "conflict_onset_t1", "years_since_conflict", "no_conflict_since_1946", "n_neighbors_in_conflict",
+    "vdem_physical_integrity", "wpp_youth_bulge_15_24", "vdem_political_corruption",
+    "vdem_electoral_democracy", "epr_excluded_pop_share", "epr_is_carried_forward", "clio_psi",
+]
 QUERIES = {
-    "panel": """
-        select iso3, country_name, year, conflict_t, civil_war_t, interstate_conflict_t,
-               clio_psi, wpp_youth_bulge_15_24, epr_excluded_pop_share, vdem_electoral_democracy,
-               wdi_infant_mortality, years_since_conflict
-        from MARTS.FCT_COUNTRY_YEAR_PANEL""",
+    "panel": f"select {', '.join(PANEL_COLUMNS)} from MARTS.FCT_COUNTRY_YEAR_PANEL",
     "interstate_conflicts": """
         select iso3, year, interstate_conflicts
         from MARTS.FCT_INTERSTATE_CONFLICT_COUNTRY_YEAR""",
@@ -44,6 +48,9 @@ QUERIES = {
         select iso3, component, label, feature_group, value_text, contribution
         from ML.ONSET_FORECAST_CONTRIBUTIONS""",
 }
+# Built by export_snapshot.py from MLflow: test-period forecasts (E2, B2) and evaluation metrics
+EVALUATION_TABLES = ("backtest_predictions", "evaluation_metrics")
+SNAPSHOT_TABLES = (*QUERIES, *EVALUATION_TABLES)
 SNOWFLAKE_SETTINGS = ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PRIVATE_KEY_PATH"]
 
 
@@ -103,7 +110,7 @@ def _remote_snapshot_dir() -> Path | None:
     manifest = _download(repo, path("manifest.json"), ref, token)
     cached = REMOTE_CACHE / "manifest.json"
     if not cached.exists() or cached.read_bytes() != manifest:
-        for name in QUERIES:
+        for name in SNAPSHOT_TABLES:
             part = REMOTE_CACHE / f"{name}.parquet.part"
             part.write_bytes(_download(repo, path(f"{name}.parquet"), ref, token))
             part.replace(REMOTE_CACHE / f"{name}.parquet")
@@ -124,8 +131,8 @@ def _snapshot_dir() -> Path:
 
 
 def load(name: str) -> tuple[pd.DataFrame, str]:
-    """Read one of QUERIES. Returns the data and a short description of the source used."""
-    query_df = _snowflake_query_df()
+    """Read one of SNAPSHOT_TABLES. Returns the data and a short description of the source used."""
+    query_df = _snowflake_query_df() if name in QUERIES else None
     unavailable = ""
     if query_df is not None:
         try:

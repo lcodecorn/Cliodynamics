@@ -37,3 +37,6 @@ Thumbs.db
 # Local-only files (kept on this machine, not published)
 Instruction.md
 make_key.py
+
+# Streamlit secrets (the app theme in .streamlit/config.toml is committed)
+.streamlit/secrets.toml
