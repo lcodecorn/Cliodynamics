@@ -103,12 +103,20 @@ else:
 # Conflict timeline -------------------------------------------------------------------------------------------
 st.subheader(f"Conflict history, {int(history['year'].min())}–{int(history['year'].max())}")
 colors = c.status_colors()
-fig = px.bar(history, x="year", y=np.ones(len(history)), color="status", color_discrete_map=colors,
-             category_orders={"status": list(colors)}, custom_data=["status", "interstate_conflicts"])
+# Each onset with its kind, from the onset review (new conflict, relapse, restart, abroad, spillover)
+kinds = c.onset_review().set_index(["iso3", "onset_year"])["verdict_label"]
+timeline = history.assign(onset=[f"<br>Onset: {kinds[(iso3, y)]}" if (iso3, y) in kinds.index else ""
+                                 for y in history["year"]])
+fig = px.bar(timeline, x="year", y=np.ones(len(timeline)), color="status", color_discrete_map=colors,
+             category_orders={"status": list(colors)}, custom_data=["status", "onset"])
 fig.update_traces(marker_line_width=0,
-                  hovertemplate="<b>%{x}</b><br>%{customdata[0]}<extra></extra>")
+                  hovertemplate="<b>%{x}</b><br>%{customdata[0]}%{customdata[1]}<extra></extra>")
 c.style(fig, 130, bargap=0.12, yaxis=dict(visible=False), xaxis=dict(title=None, showgrid=False, dtick=5))
 c.chart(fig)
+onsets_here = [(y, kinds[(iso3, y)]) for y in history["year"] if (iso3, y) in kinds.index]
+if onsets_here:
+    st.caption("Onsets: " + " · ".join(f"{y} {label.split(' (')[0].lower()}" for y, label in onsets_here)
+               + ". Hover a year for details.")
 
 # What drives the forecast ------------------------------------------------------------------------------------
 ODDS_TICKS = {-2.079: "÷8", -1.386: "÷4", -0.693: "÷2", 0.0: "×1", 0.693: "×2", 1.386: "×4", 2.079: "×8"}

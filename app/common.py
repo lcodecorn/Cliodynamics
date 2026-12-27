@@ -152,6 +152,30 @@ def metrics() -> pd.DataFrame:
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
+def retests() -> pd.DataFrame:
+    """Metrics of the two pre-registered re-tests (notebooks 09 and 11), every model of every analysis."""
+    df, _ = load("retest_metrics")
+    return df
+
+
+# What each onset is, from the onset review (reports/onset_review.md)
+VERDICTS = {
+    "new": "New conflict",
+    "relapse": "Relapse (same group, 2+ quiet years)",
+    "restart": "Restart (same group, 1 quiet year)",
+    "abroad": "Fought mostly abroad",
+    "spillover": "Side effect of a war between states",
+}
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def onset_review() -> pd.DataFrame:
+    """The verdict of every civil-conflict onset of 1947–2025."""
+    df, _ = load("onset_review")
+    return df.assign(verdict_label=df["verdict"].map(VERDICTS))
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
 def source_label() -> str:
     _, source = load("onset_forecast")
     return source

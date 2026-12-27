@@ -4,7 +4,8 @@ The snapshot lets the app run without Snowflake: on Streamlit Community Cloud, o
 trial ends. Only what the app displays is exported, not the full panel:
 - QUERIES (data_source.py), from Snowflake;
 - EVALUATION_TABLES, from the local MLflow store (mlflow.db, mlruns/): the test-period forecasts and
-  the evaluation metrics of notebooks 04 (one-year horizon) and 06 (five-year horizon).
+  the evaluation metrics of notebooks 04 (one-year horizon) and 06 (five-year horizon), the metrics of the
+  pre-registered re-tests (notebooks 09 and 11); and the onset review's verdicts (reports/).
 
 app/data/ is a clone of a separate private GitHub repository and is ignored by this one. The hosted app
 downloads the snapshot from that private repository (see data_source.py).
@@ -48,6 +49,9 @@ MODELS = {
     "e2": "ensemble e2 · logit (all structural) + lightgbm (history only)",
 }
 METRICS = ["pr_auc", "pr_auc_lo", "pr_auc_hi", "vs_b2", "vs_b2_lo", "vs_b2_hi", "roc_auc", "recall_top20", "rows"]
+# The pre-registered re-tests, each run once (docs/preregistration_peace2.md, docs/preregistration_pre1990.md)
+RETESTS = {"peace2": "conflict-onset-peace2", "pre1990": "conflict-onset-pre1990"}
+REVIEW_FILES = ("reports/onset_review_pre1990.csv", "reports/onset_review.csv")
 
 
 def to_plain_types(df: pd.DataFrame) -> pd.DataFrame:
@@ -104,7 +108,41 @@ def evaluation_tables() -> dict[str, pd.DataFrame]:
                     frame[f"rank_{key}"] = frame.groupby("year")[f"p_{key}"].rank(ascending=False, method="min")
                     frames.append(frame.set_index(["iso3", "country_name", "year", "y"]))
             predictions = pd.concat(frames, axis=1).reset_index().rename(columns={"y": "onset_next_year"})
-    return {"backtest_predictions": predictions, "evaluation_metrics": pd.concat(metrics, ignore_index=True)}
+    return {"backtest_predictions": predictions, "evaluation_metrics": pd.concat(metrics, ignore_index=True),
+            "retest_metrics": retest_metrics(mlflow), "onset_review": onset_review()}
+
+
+def retest_metrics(mlflow) -> pd.DataFrame:
+    """Every model of every analysis of the two pre-registered re-tests, from their single run.
+
+    Notebook 09 logs the difference from B2 as vs_b2, notebook 11 as vs_ref: both become vs_b2 here.
+    """
+    tables = []
+    for study, experiment in RETESTS.items():
+        runs = mlflow.search_runs(experiment_names=[experiment])
+        runs = runs[runs["tags.stage"].isin(["evaluation", "test"])].copy()
+        assert runs["tags.batch"].nunique() == 1, f"{experiment}: a pre-registered test must have a single run"
+        # Run names are "<analysis> · <model>", and some analysis names contain " · " themselves
+        names = [n[len(a) + 3:] for n, a in zip(runs["tags.mlflow.runName"], runs["tags.analysis"])]
+        runs["model"] = pd.Series(names, index=runs.index).str.lower().map({name: key for key, name in MODELS.items()})
+        assert runs["model"].notna().all(), f"{experiment}: unknown model names"
+        diff = "vs_ref" if "metrics.vs_ref" in runs else "vs_b2"
+        table = pd.DataFrame({
+            "study": study, "analysis": runs["tags.analysis"], "model": runs["model"], "batch": runs["tags.batch"],
+            "target": runs["params.target"], "years": runs["params.years"],
+            **{m: runs[f"metrics.{m}"] for m in ("pr_auc", "pr_auc_lo", "pr_auc_hi", "roc_auc", "recall_top20", "rows",
+                                                  "onsets")},
+            "vs_b2": runs[f"metrics.{diff}"], "vs_b2_lo": runs[f"metrics.{diff}_lo"], "vs_b2_hi": runs[f"metrics.{diff}_hi"],
+        })
+        tables.append(table)
+    return pd.concat(tables, ignore_index=True)
+
+
+def onset_review() -> pd.DataFrame:
+    """The onset review's verdicts, 1947-2025 (both files), without the free-text reasons."""
+    review = pd.concat([pd.read_csv(ROOT / f) for f in REVIEW_FILES], ignore_index=True)
+    assert not review.duplicated(["iso3", "onset_year"]).any()
+    return review[["iso3", "onset_year", "verdict", "confidence", "new_armed_conflict"]]
 
 
 def warehouse_tables(offline: bool) -> tuple[dict[str, pd.DataFrame], dict[str, str]]:
@@ -133,7 +171,7 @@ def main() -> None:
     for name, df in tables.items():
         df.to_parquet(SNAPSHOT_DIR / f"{name}.parquet", index=False)
         manifest["tables"][name] = {"rows": len(df), "columns": list(df.columns),
-                                    "source": origin.get(name, "mlflow")}
+                                    "source": origin.get(name, "reports/" if name == "onset_review" else "mlflow")}
         print(f"{name}: {len(df):,} rows ({manifest['tables'][name]['source']})")
     manifest["forecast_mlflow_run_id"] = str(tables["onset_forecast"]["mlflow_run_id"].iloc[0])
     (SNAPSHOT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

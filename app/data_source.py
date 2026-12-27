@@ -48,8 +48,9 @@ QUERIES = {
         select iso3, component, label, feature_group, value_text, contribution
         from ML.ONSET_FORECAST_CONTRIBUTIONS""",
 }
-# Built by export_snapshot.py from MLflow: test-period forecasts (E2, B2) and evaluation metrics
-EVALUATION_TABLES = ("backtest_predictions", "evaluation_metrics")
+# Built by export_snapshot.py: test-period forecasts (E2, B2), evaluation metrics and re-test metrics (MLflow),
+# and the onset review's verdicts (reports/)
+EVALUATION_TABLES = ("backtest_predictions", "evaluation_metrics", "retest_metrics", "onset_review")
 SNAPSHOT_TABLES = (*QUERIES, *EVALUATION_TABLES)
 SNOWFLAKE_SETTINGS = ["SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PRIVATE_KEY_PATH"]
 

@@ -11,7 +11,7 @@ Cliodynamics turns nine international datasets into a single view of **176 state
 | **2026 outlook** | The 142 countries at peace in 2025, ranked by their risk of a new civil conflict in 2026: a risk map, a watch list comparing the full model with conflict history alone, the countries where structural data changes the ranking most, and the project's three findings. |
 | **Countries** | Any country's conflict history since 1990, its 2026 forecast and rank, the factors that push its risk up or down, and six indicators over time against the median of all countries. Shareable by URL (`?country=TCD`). |
 | **History** | Civil conflicts and wars between states on a world map, year by year since 1990. Switch the map to structural indicators, listed by how well each one alone ranks the next year's onsets. |
-| **Track record** | How the models did on the locked test period: where each of the 25 onsets of 2018–2025 ranked the year before, whether structural data improves on conflict history (one and five years ahead), the comparison with VIEWS, the audit and the method. |
+| **Track record** | How the models did on the locked test period: where each of the 25 onsets of 2018–2025 ranked the year before, grouped into new conflicts and conflicts coming back; whether structural data improves on conflict history (one and five years ahead); the share of new conflicts by decade since 1947; the two pre-registered re-tests; the comparison with VIEWS, the audit and the method. |
 
 The app needs no database, notebook or code: it is the layer meant for readers. The data warehouse, transformations and models behind it are described in the rest of this page. The method and results are in the **[write-up](docs/write_up.md)**.
 
@@ -163,8 +163,10 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 │                                   (docs/preregistration_peace2.md); 2026 forecast on that target
 │   ├── 10_exploratory_leads.ipynb  exploratory: five-year horizon, small theory-driven models, neighbour spread;
 │                                   leads for the next pre-registered test
-│   └── 11_pre1990_test.ipynb     pre-registered test on new armed conflicts, 1960–1989, with the extended build
+│   ├── 11_pre1990_test.ipynb     pre-registered test on new armed conflicts, 1960–1989, with the extended build
 │                                   (docs/preregistration_pre1990.md)
+│   └── 12_survival_exploratory.ipynb  exploratory: discrete-time hazard and competing-risks models (new conflict
+│                                   vs conflict coming back), risk over 1–5 years from one model
 ├── reports/                      audit of leakage, targets, evaluation and the VIEWS comparison
 ├── src/cliodynamics/realtime.py  conflict features from any UCDP release, used by notebook 08
 ├── pyproject.toml / uv.lock      Python environment

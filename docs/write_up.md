@@ -285,7 +285,7 @@ Every result so far comes from years that were looked at several times. The lead
 **The extended panel.** An optional build of the panel starts in 1946 ([warehouse_migration.md](warehouse_migration.md)): 11,528 country-years, 180 countries, including five states that ended before 1990 (East Germany, South Vietnam, South Yemen, Zanzibar, Tibet). Conflict history, governance (V-Dem), ethnic exclusion (EPR) and borders are complete from 1946, demography (UN WPP) from 1950. The World Bank starts in 1960, inequality data is sparse before 1980, and IMF fiscal data, hence the cliodynamic indices, starts in 1980 ([data_quality.md](data_quality.md)).
 
 **The onsets before 1990** were reviewed by the same rules as the later ones, adapted to the absence of event data before 1989 ([reports/onset_review.md](../reports/onset_review.md), section 6).
-- **New conflicts were about 80% of onsets in every decade before 1990.** Their share then falls steadily: 63% in the 1990s, 55% in the 2000s, 47% in the 2010s, 27% in the 2020s.
+- **New conflicts were about 80% of onsets in every decade before 1990.** Their share then falls steadily: 68% in the 1990s, 55% in the 2000s, 49% in the 2010s, 27% in the 2020s (2020–2025).
 - Part of the early share comes from decolonisation (the first conflict of a new state is necessarily new) and from UCDP's history starting in 1946.
 - The fall since 1990 is clear: civil conflict has increasingly become the same conflicts coming back.
 

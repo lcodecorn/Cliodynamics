@@ -166,7 +166,7 @@ The automatic class matched for 128 of 138; the 10 changes are 6 spillovers and 
 
 | Decade of the onset | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|---|---|---|
-| Share `new` | 0.88 | 0.80 | 0.76 | 0.82 | 0.79 | 0.63 | 0.55 | 0.47 | 0.27 |
+| Share `new` | 0.86 | 0.79 | 0.77 | 0.81 | 0.78 | 0.68 | 0.55 | 0.49 | 0.27 |
 
 Two things inflate the early share: UCDP's history starts in 1946, so a group active before then looks new (Iraq 1961 is a known case), and decolonisation created many states whose first conflict is necessarily new. The fall after 1990 is still clear: civil conflict has become a matter of the same conflicts coming back.
 

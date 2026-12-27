@@ -125,8 +125,9 @@ with right:
                 st.markdown(f"{r.country_name}: **{c.ordinal(r.rank_e2)}** · {c.ordinal(r.rank_b2)} on history alone")
     with st.container(border=True):
         st.markdown("**How to read it**")
-        st.markdown("Trust the order more than the exact percentages. Most new conflicts are relapses in countries "
-                    "that fought recently; a war after a long peace remains very hard to foresee.")
+        st.markdown("Trust the order more than the exact percentages. Most onsets are conflicts coming back in "
+                    "countries that fought recently; a new armed group, or a war after a long peace, remains very hard "
+                    "to foresee.")
 
 # Findings --------------------------------------------------------------------------------------------------
 st.subheader("What the project found")
@@ -134,17 +135,34 @@ m = c.metrics().set_index(["horizon", "stage", "model"])
 b2_recall = m.loc[(1, "test", "b2"), "recall_top20"]
 psi_auc, _ = c.solo_auc("clio_psi")
 youth_auc, _ = c.solo_auc("wpp_youth_bulge_15_24")
-f1, f2, f3 = st.columns(3)
-with f1.container(border=True, height="stretch"):
+review = c.onset_review()
+recent = review[review["onset_year"] >= 1991]
+not_new = (recent["verdict"] != "new").mean()
+not_new_test = (recent.loc[recent["onset_year"] >= first_test, "verdict"] != "new").mean()
+pre = c.retests().query("study == 'pre1990'").set_index(["analysis", "model"])
+comparisons = [("primary", "e2"), ("primary", "lgbm")] + [(a, "e2") for a in
+               ("S2", "S3", "S4", "S5 1960–1974", "S5 1975–1989", "S6")]
+positive = sum(pre.loc[k, "vs_b2"] > 0 for k in comparisons)
+main = pre.loc[("primary", "e2")]
+
+row1, row2 = st.columns(2), st.columns(2)
+with row1[0].container(border=True, height="stretch"):
     st.html(f'<div class="finding-number">{b2_recall:.0%}</div>')
     st.markdown(f"**Past violence is the strongest signal.** Three conflict-history variables alone put {b2_recall:.0%} "
                 f"of the {first_test}–{last_test} onsets in each year's top 20.")
-gain = {stage: m.loc[(1, stage, "e2"), "vs_b2"] / m.loc[(1, stage, "b2"), "pr_auc"] for stage in ("validation", "test")}
-with f2.container(border=True, height="stretch"):
-    st.html(f'<div class="finding-number">{gain["validation"]:+.0%} → {gain["test"]:+.0%}</div>')
-    st.markdown("**Structural pressures add little.** Adding about 50 indicators to conflict history improved the "
-                "forecast in one period, then worsened it in the next. Five years ahead, no gain is reliable either.")
-with f3.container(border=True, height="stretch"):
+with row1[1].container(border=True, height="stretch"):
+    st.html(f'<div class="finding-number">{not_new:.0%}</div>')
+    st.markdown(f"**Most onsets are not new conflicts.** Since 1991, {not_new:.0%} of onsets are the same armed group "
+                f"coming back, fighting coded to a country but located abroad, or side effects of wars between "
+                f"states ({not_new_test:.0%} in {first_test}–{last_test}). Conflict history anticipates almost all of "
+                f"them.")
+with row2[0].container(border=True, height="stretch"):
+    st.html(f'<div class="finding-number">{positive} of {len(comparisons)}</div>')
+    st.markdown(f"**On new conflicts, structural data points up, not yet proven.** In a pre-registered test on "
+                f"{int(main['onsets'])} new armed conflicts of 1960–1989, every comparison favoured the models with "
+                f"structural indicators, but the main one stayed inconclusive ({main['vs_b2']:+.3f}, interval "
+                f"{main['vs_b2_lo']:+.3f} to {main['vs_b2_hi']:+.3f}).")
+with row2[1].container(border=True, height="stretch"):
     st.html(f'<div class="finding-number">{psi_auc:.2f} vs {youth_auc:.2f}</div>')
     st.markdown("**The stress index is weaker than its parts.** Turchin's Political Stress Index ranks onsets less "
                 "well than one of its own components, the youth bulge (ROC-AUC, 0.5 = chance).")
