@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: wid
-    database: PROJECT_DB
+    database: "{{ target.database }}"
     schema: RAW
     tables:
       - name: raw_wid_inequality

@@ -45,10 +45,10 @@ Details and caveats are in [Findings so far](#findings-so-far).
 |---|---|
 | **Product** | Global Conflict Risk Explorer, a Streamlit web app: conflict history since 1990 and the 2026 risk forecast |
 | **Unit of analysis** | Country-year |
-| **Coverage** | 176 states (Gleditsch-Ward list), 1990 to 2025 |
+| **Coverage** | 176 states (Gleditsch-Ward list), 1990 to 2025. An optional extended build covers 1946–2025 (181 states), for the pre-1990 test |
 | **Target** | Onset of civil armed conflict in *t+1* (UCDP/PRIO, at least 25 battle-related deaths a year), using only data available in *t* |
 | **Features** | About 60 columns: conflict history, neighbors in conflict, democracy and governance, economy, demography, ethnic exclusion, inequality, public finances, and cliodynamic indices |
-| **Stack** | Python (uv) · Snowflake · dbt Core · Jupyter · scikit-learn · LightGBM · SHAP · MLflow · Streamlit |
+| **Stack** | Python (uv) · Snowflake or DuckDB · dbt Core · Jupyter · scikit-learn · LightGBM · SHAP · MLflow · Streamlit |
 | **Status** | Complete: data panel, cliodynamic indices, models evaluated on a locked test period, a 2026 forecast, a five-year-horizon extension, a real-time backtest, and an app online |
 
 ## How it works
@@ -139,7 +139,8 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 │   ├── figures/                  charts used in the write-up
 │   ├── definitions.md            definitions of every target, feature and index
 │   ├── sources.md                citations, versions, files and matching rules for each source
-│   └── data_quality.md           missingness report
+│   ├── data_quality.md           missingness report
+│   └── warehouse_migration.md    Snowflake and DuckDB: how to run each, checks, differences
 ├── ingestion/
 │   ├── sf.py                     Snowflake helpers: connect, load_df, query_df
 │   ├── test_connection.py        connection smoke test
@@ -158,8 +159,10 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 │   ├── 07_views_comparison.ipynb   comparison with VIEWS forecasts on the same country-years (2022–2026),
 │   │                               on this project's target and on VIEWS's own definition (UCDP GED)
 │   ├── 08_realtime_backtest.ipynb  notebook 04's models re-run with only the data published at forecast time
-│   └── 09_peace2_target.ipynb    pre-registered test on onsets after 2+ years of peace, fought at home
+│   ├── 09_peace2_target.ipynb    pre-registered test on onsets after 2+ years of peace, fought at home
 │                                   (docs/preregistration_peace2.md); 2026 forecast on that target
+│   └── 10_exploratory_leads.ipynb  exploratory: five-year horizon, small theory-driven models, neighbour spread;
+│                                   leads for the next pre-registered test
 ├── reports/                      audit of leakage, targets, evaluation and the VIEWS comparison
 ├── src/cliodynamics/realtime.py  conflict features from any UCDP release, used by notebook 08
 ├── pyproject.toml / uv.lock      Python environment
@@ -170,10 +173,12 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 
 ## Getting started
 
+> **Two warehouses.** The pipeline runs on **Snowflake** (as built) or on a local **DuckDB** file, which needs no account and is the default since the Snowflake trial ended. With DuckDB, skip steps 3 and 4; load with the same commands (step 6, `WAREHOUSE=duckdb`); build with `uv run dbt build --profiles-dir profiles` (step 7). Details and the checks against Snowflake: [docs/warehouse_migration.md](docs/warehouse_migration.md).
+
 ### 1. Prerequisites
 
 - Python 3.13 and [uv](https://docs.astral.sh/uv/)
-- A Snowflake account. The project was built on a trial account with an X-Small warehouse set to auto-suspend after 60 seconds.
+- A Snowflake account, unless you use DuckDB (above). The project was built on a trial account with an X-Small warehouse set to auto-suspend after 60 seconds.
 
 ### 2. Python environment
 
@@ -276,7 +281,7 @@ Each loader writes one `RAW.RAW_*` table, all columns as text, plus `_SOURCE_VER
 ```bash
 cd dbt/war_prediction
 dbt deps          # installs dbt_utils
-dbt build         # seeds, models and tests
+dbt build         # seeds, models and tests (Snowflake; for DuckDB: dbt build --profiles-dir profiles)
 dbt docs generate && dbt docs serve   # optional: lineage graph and column docs
 ```
 

@@ -35,7 +35,7 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **File:** `V-Dem-CY-Full+Others-v16.csv` (Country-Year, Full+Others)
 - **Downloaded:** 2026-11-21
 - **Local path:** `data/raw/vdem/V-Dem-CY-Full+Others-v16.csv` (not committed)
-- **Used in:** `ingestion/load_vdem.py` → `RAW.RAW_VDEM_COUNTRY_YEAR` (identifier columns plus 8 indicators, years 1989 onward, all as text) → `stg_vdem__country_year`
+- **Used in:** `ingestion/load_vdem.py` → `RAW.RAW_VDEM_COUNTRY_YEAR` (identifier columns plus 8 indicators, years 1945 onward, all as text) → `stg_vdem__country_year`
 - **Variables used:** `v2x_polyarchy`, `v2x_libdem`, `v2x_regime`, `v2x_civlib`, `v2x_clphy`, `v2csreprss`, `v2x_corr`, `v2x_rule`
 - **Country matching:** `country_text_id` is used as ISO3, except `CZE` up to 1992, which is mapped to `CSK` (Czechoslovakia). Non-sovereign units (e.g. Somaliland, Zanzibar, Palestine/Gaza) do not match the panel and are left out.
 
@@ -47,7 +47,7 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **Files:** `WDICSV.csv` (data: one row per economy and indicator, one column per year) and `WDICountry.csv` (economy metadata, used to drop aggregates). The other files in the zip (`WDISeries.csv`, footnotes, notes) are kept for reference.
 - **Downloaded:** 2026-11-21
 - **Local path:** `data/raw/wdi/` (not committed)
-- **Used in:** `ingestion/load_wdi.py` → `RAW.RAW_WDI_COUNTRY_YEAR` (long format: `iso3`, `indicator_code`, `year`, `value`, years 1989 onward) → `stg_wdi__country_year` (pivoted to one column per indicator)
+- **Used in:** `ingestion/load_wdi.py` → `RAW.RAW_WDI_COUNTRY_YEAR` (long format: `iso3`, `indicator_code`, `year`, `value`, years 1945 onward; WDI starts in 1960) → `stg_wdi__country_year` (pivoted to one column per indicator)
 - **Indicators used:**
 
   | Code | Panel column | Meaning |
@@ -100,7 +100,7 @@ Each source used in the project, with its citation, the exact file used, and whe
   - `WPP2024_Demographic_Indicators_Medium.csv.gz`: median age, population growth, fertility, life expectancy, net migration
 - **Downloaded:** 2026-11-26
 - **Local path:** `data/raw/wpp/` (not committed)
-- **Used in:** `ingestion/load_wpp.py` → `RAW.RAW_WPP_POPULATION_BY_AGE` and `RAW.RAW_WPP_DEMOGRAPHIC_INDICATORS` (countries/areas only, regions and income groups removed, years 1989 to 2025) → `stg_wpp__country_year` → `fct_country_year_panel`
+- **Used in:** `ingestion/load_wpp.py` → `RAW.RAW_WPP_POPULATION_BY_AGE` and `RAW.RAW_WPP_DEMOGRAPHIC_INDICATORS` (countries/areas only, regions and income groups removed, years 1945 to 2025; WPP starts in 1950) → `stg_wpp__country_year` → `fct_country_year_panel`
 - **Estimates and projections:** in WPP 2024, **values up to 2023 are estimates; values from 2024 on are projections** (medium variant) made in 2024, not observed data. In the panel, this concerns 2024 and 2025 and is flagged by `wpp_is_projection` (see `definitions.md`). The estimates themselves are revised in each WPP revision, so past values are not what was known at the time (relevant for strict real-time forecasting).
 - **Country matching:** `ISO3_code` is used as ISO3. Territories and microstates do not match the panel. WPP has no Czechoslovakia series (Czechia and Slovakia are reported separately back in time), so `CSK` 1990–1992 has missing WPP values. Unlike WDI, WPP covers Taiwan.
 
@@ -128,7 +128,7 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **Files:** one file per country or region, `WID_data_XX.csv` (semicolon-separated; columns `country`, `variable`, `percentile`, `year`, `value`, `age`, `pop`), plus `WID_countries.csv` and `README.md`. 696 files in total.
 - **Downloaded:** 2026-11-26
 - **Local path:** `data/raw/wid/wid_all_data/` (not committed)
-- **Used in:** `ingestion/load_wid.py` → `RAW.RAW_WID_INEQUALITY` (long format: `country_iso2`, `iso3`, `variable`, `percentile`, `year`, `value`, years 1989 onward) → `stg_wid__country_year` → `fct_country_year_panel`
+- **Used in:** `ingestion/load_wid.py` → `RAW.RAW_WID_INEQUALITY` (long format: `country_iso2`, `iso3`, `variable`, `percentile`, `year`, `value`, years 1945 onward) → `stg_wid__country_year` → `fct_country_year_panel`
 - **Series used:** `sptinc992j` (pre-tax national income share) for percentiles `p90p100`, `p99p100` and `p0p50`; `shweal992j` (net personal wealth share) for `p90p100`. `992j` = adults aged 20 and over, income or wealth split equally between spouses (WID's standard series).
 - **Changes made by the loader:**
   - Only country files are read: sub-national files (for example `WID_data_US-CA.csv`) are skipped.
@@ -146,7 +146,7 @@ Each source used in the project, with its citation, the exact file used, and whe
 - **File:** `weoapr2025all.xls`, 8,625 rows (one row per country and series), 196 countries, year columns 1980 to 2030. **Despite the `.xls` extension, the file is tab-separated text in UTF-16 encoding**, not an Excel workbook. Its last line is a footer ("International Monetary Fund, World Economic Outlook Database, April 2025") and is dropped by the loader.
 - **Downloaded:** 2026-11-26
 - **Local path:** `data/raw/weo/weoapr2025all.xls` (not committed)
-- **Used in:** `ingestion/load_weo.py` → `RAW.RAW_WEO_FISCAL` (long format: `iso_weo`, `subject_code`, `units`, `scale`, `estimates_start_after`, `year`, `value`; years 1989 to 2025; values kept as text) → `stg_weo__country_year` → `fct_country_year_panel`
+- **Used in:** `ingestion/load_weo.py` → `RAW.RAW_WEO_FISCAL` (long format: `iso_weo`, `subject_code`, `units`, `scale`, `estimates_start_after`, `year`, `value`; years 1945 to 2025, WEO starts in 1980; values kept as text) → `stg_weo__country_year` → `fct_country_year_panel`
 - **Series used** (all in percent of GDP):
 
   | WEO code | Panel column | Meaning |

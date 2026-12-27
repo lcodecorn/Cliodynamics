@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: wpp
-    database: PROJECT_DB
+    database: "{{ target.database }}"
     schema: RAW
     tables:
       - name: raw_wpp_population_by_age

@@ -19,10 +19,11 @@ changes as (
         year,
         index_name,
         component,
-        pressure - avg(pressure) over (
+        -- tie_safe: optional exact ties (var cliodynamic_exact_ties, macros/tie_safe.sql)
+        {{ tie_safe("pressure - avg(pressure) over (
             partition by iso3, component order by year
             rows between 5 preceding and 1 preceding
-        ) as change,
+        )") }} as change,
         count(pressure) over (
             partition by iso3, component order by year
             rows between 5 preceding and 1 preceding

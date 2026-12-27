@@ -6,7 +6,7 @@ with exploded as (
         c.intensity_level,
         try_to_number(trim(f.value::string)) as gwcode
     from {{ ref('stg_ucdp__conflict_year') }} c,
-         lateral flatten(input => split(c.gwno_loc, ',')) f
+         {{ split_to_rows('c.gwno_loc', 'f') }}
 )
 
 select

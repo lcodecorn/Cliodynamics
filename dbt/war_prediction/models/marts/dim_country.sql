@@ -10,3 +10,5 @@ select
     last_year::int      as last_year,
     last_year = 9999    as is_current
 from {{ ref('country_crosswalk') }}
+-- states that exist in the panel's first year or later (the seed lists every state since 1946)
+where last_year::int >= {{ var('panel_start_year') }}

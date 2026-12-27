@@ -4,7 +4,7 @@
 
 The set of countries in the panel comes from the Gleditsch-Ward (GW) list of independent states (see `sources.md`). The crosswalk has one row per GW state entity (`gwcode`), and each entity is mapped to an ISO3 code. It is built by `ingestion/build_crosswalk.py` into the dbt seed `country_crosswalk`, and exposed as `dim_country`.
 
-Only states that exist in 1990 or later are kept. Microstates (the separate GW microstates list) are not included in v1.
+Every state that exists in **1990 or later** is kept: the panel used by every analysis so far. The seed lists every state since 1946, and `dim_country` keeps those that exist in the dbt variable `panel_start_year` (1990 by default) or later. The **extended build**, with `panel_start_year: 1946`, adds the five states that ended before 1990 (below) and is used only by the pre-1990 test ([warehouse_migration.md](warehouse_migration.md)). Microstates (the separate GW microstates list) are not included.
 
 ## Existence rule
 
@@ -47,6 +47,16 @@ ISO3 codes come from name matching with `country_converter`. Manual overrides ar
 | 678 | Yemen | YEM | Unified Yemen |
 | 713 | Taiwan | TWN | |
 | 816 | Vietnam | VNM | |
+
+The states below exist only before 1990, so they appear only in the extended build:
+
+| GW code | Entity | ISO3 | Note |
+|---|---|---|---|
+| 265 | German Democratic Republic | DDR | 1949–1989; V-Dem's code |
+| 511 | Zanzibar | ZZB | 1963 only; V-Dem's code |
+| 680 | Yemen, People's Republic of (South Yemen) | YMD | 1967–1989; V-Dem's code |
+| 711 | Tibet | XTB | to 1949; not in V-Dem, user-assigned code (X prefix, as XKX) |
+| 817 | Vietnam, Republic of (South Vietnam) | VDR | 1954–1974; V-Dem's code |
 
 The GW three-letter abbreviations (`gw_abbr`) are **not** ISO codes and are never used for joins.
 
@@ -123,13 +133,15 @@ Built in `int_conflict_history` and joined into `fct_country_year_panel`. They u
 - `no_conflict_since_1946`: true if the country has no conflict year between 1946 and t.
 - `n_conflict_years_since_1946`: number of conflict years between 1946 and t, including t.
 
-### Known limitation: states that disappeared before 1990
+### Known limitation: states that disappeared
 
-UCDP assigns conflicts to the GW code of the state where they took place. The crosswalk only keeps states that exist in 1990 or later, so conflicts located in states that ended earlier are **not counted in their successor's history**:
+UCDP assigns conflicts to the GW code of the state where they took place. States that ended before 1990 are outside the default panel; in the extended build they are units of their own (South Vietnam `VDR`, South Yemen `YMD`, East Germany `DDR`), with their own conflict history. Either way, their conflicts are **not counted in their successor's history**:
 
-- **South Vietnam** (GW 817, to 1975): the Vietnam War conflict years are not in Vietnam's (`VNM`, GW 816) history.
-- **South Yemen** (GW 680, to May 1990): for example, the 1986 civil war is not in Yemen's (`YEM`, GW 678) history.
+- **South Vietnam** (GW 817, to 1975): the Vietnam War conflict years are in `VDR`'s history, not Vietnam's (`VNM`, GW 816).
+- **South Yemen** (GW 680, to May 1990): for example, the 1986 civil war is in `YMD`'s history, not Yemen's (`YEM`, GW 678).
 - **East Germany** (GW 265, to October 1990): no UCDP conflicts, so no effect in practice.
+
+**Wars before independence are outside the extended panel.** UCDP locates anti-colonial and independence wars in the territory, which was not yet an independent state: Algeria 1954–61, Kenya 1952–56, Indochina 1946–53, Angola and Mozambique to 1974, and others. These conflict-years have no country-year in the panel. A country's history therefore starts at independence, and `years_since_conflict` counts from independence, not from the end of its war of independence. The dbt test `assert_ucdp_locations_before_1990_outside_states` lists them (a warning, 107 conflict-years).
 
 The same applies to a conflict that took place in a state before a new state split from it (for example, the 1971 Bangladesh war is located in Pakistan, GW 770, so it counts for Pakistan, not Bangladesh). For these countries, `years_since_conflict` may be too high and `n_conflict_years_since_1946` too low.
 
@@ -322,8 +334,9 @@ The components are built once in `int_cliodynamic_components` (one row per count
 
 1. Each oriented component is replaced by its **change**: the value in year t minus the country's average over years t−5 to t−1 (window by `iso3`, so Yugoslavia and Serbia form one series). At least 3 past values are required; otherwise the change is null. A positive change means pressure is rising.
 2. The changes then go through the same steps as the level version: percentile rank within the year, geometric mean per sub-index (at least 2 components), PSI = product.
+3. **Ties (optional).** Floating-point residuals around 1e-17 make an unchanged value not quite zero, and break the ties the ranking relies on, arbitrarily and differently on each engine. Ethnic exclusion is carried forward unchanged after 2021, so the residuals decide the rank of many country-years. By default the SQL is unchanged, as in every build used by notebooks 03–10. With the dbt variable `cliodynamic_exact_ties: true`, the change and the tertiary-excess component (a difference of two ranks) are rounded to 12 decimals before ranking, so ties are exact on every engine. The extended build of the pre-1990 test uses it ([warehouse_migration.md](warehouse_migration.md)).
 
-Only past and same-year data is used. Because the panel starts in 1990, the dynamic indices start in **1993**, and they are present for 81–92% of country-years.
+Only past and same-year data is used. The indices need the IMF fiscal data (from 1980) for the fiscal-distress component, so the level PSI starts in the 1980s, and the dynamic indices a few years later. In the 1990–2025 panel used by notebooks 03–10, the dynamic indices start in **1993** and are present for 81–92% of country-years.
 
 ### Limits
 

@@ -2,7 +2,7 @@ version: 2
 
 sources:
   - name: weo
-    database: PROJECT_DB
+    database: "{{ target.database }}"
     schema: RAW
     tables:
       - name: raw_weo_fiscal

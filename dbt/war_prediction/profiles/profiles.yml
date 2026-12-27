@@ -1,0 +1,29 @@
+# dbt profile for the local DuckDB warehouse. No credentials: the warehouse is a single file under data/ (git-ignored).
+#
+# Use it from dbt/war_prediction/ with --profiles-dir:
+#     uv run dbt build --profiles-dir profiles
+# Snowflake keeps its own profile in ~/.dbt/profiles.yml (target dev, see the README): plain `dbt build` uses it.
+war_prediction:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      # Relative to dbt/war_prediction/, where dbt runs. The loaders write to the same file (ingestion/warehouse.py).
+      path: "{{ env_var('DUCKDB_PATH', '../../data/warehouse/war_prediction.duckdb') }}"
+      schema: STAGING
+      threads: 4
+      # One DuckDB thread: parallel aggregation sums floating-point values in a varying order (differences around
+      # 1e-16 in the cliodynamic indices); a single thread makes every build identical
+      settings:
+        threads: 1
+    # The extended panel of the pre-1990 test (1946-2025, exact ties), in its own file. Build it with
+    #     dbt build --profiles-dir profiles --target duckdb_1946 --vars '{panel_start_year: 1946, cliodynamic_exact_ties: true}'
+    duckdb_1946:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH_1946', '../../data/warehouse/war_prediction_1946.duckdb') }}"
+      schema: STAGING
+      threads: 4
+      # One DuckDB thread: parallel aggregation sums floating-point values in a varying order (differences around
+      # 1e-16 in the cliodynamic indices); a single thread makes every build identical
+      settings:
+        threads: 1

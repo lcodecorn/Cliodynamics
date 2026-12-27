@@ -8,12 +8,13 @@ This review classifies every onset. It **does not change the target**: it docume
 
 | File | Content |
 |---|---|
-| [audit_checks/audit_onsets.py](audit_checks/audit_onsets.py) | Builds the ledger from the panel cache, UCDP/PRIO ACD 26.1 and UCDP GED 26.1. Read-only, no model output. |
-| [onset_ledger.csv](onset_ledger.csv) | One row per onset (152), with automatic flags and a suggested class |
-| [onset_groups.csv](onset_groups.csv) | One row per onset and armed group: deaths in the onset year, past activity against the same government |
-| [onset_review.csv](onset_review.csv) | Manual verdicts, with reason, evidence and confidence, for all 152 onsets |
+| [audit_checks/audit_onsets.py](audit_checks/audit_onsets.py) | Builds the ledger from the panel, UCDP/PRIO ACD 26.1 and UCDP GED 26.1. Read-only, no model output. |
+| [onset_ledger.csv](onset_ledger.csv) | One row per onset (290, 1947–2025), with automatic flags and a suggested class |
+| [onset_groups.csv](onset_groups.csv) | One row per onset and armed group: deaths in the onset year (from 1989), past activity against the same government |
+| [onset_review.csv](onset_review.csv) | Manual verdicts, with reason, evidence and confidence: the 152 onsets of 1991–2025. Fingerprinted by notebook 09: never edited. |
+| [onset_review_pre1990.csv](onset_review_pre1990.csv) | The same for the 138 onsets of 1947–1990 (section 6) |
 
-Reproduce: `uv run python -I reports/audit_checks/audit_onsets.py . reports`
+Reproduce: `uv run python -I reports/audit_checks/audit_onsets.py . reports duckdb` (the extended DuckDB build, 1946–2025). On the notebooks' 1990–2025 cache, without `duckdb`, it gives the 152 later rows, identical.
 
 ## 1. Review rules
 
@@ -36,6 +37,17 @@ Written before any verdict was recorded. The verdict describes the onset year's 
 **Blindness.** Model forecasts and ranks are not in the ledger or the review file, and are joined only afterwards (section 3). The reviewer (an AI assistant working with the project owner) had already seen the test-period ranks during the audit; the rules above were fixed to limit the influence of that knowledge, and every verdict cites the data it rests on.
 
 **What a verdict implies for the targets under discussion.** Only `new` onsets count as onsets of a *new armed conflict*. `restart` and `relapse` are onsets of a *resumed* conflict. `abroad` and `spillover` are not civil conflicts breaking out on the country's territory. The current target counts all five.
+
+### Rules for onsets before 1990 (added 2026-12-27, before any pre-1990 verdict)
+
+The panel was extended to 1946. Its 138 onsets of 1947–1990 are reviewed with the same verdicts and precedence, adapted to two gaps in the data. The verdicts are in a separate file, [onset_review_pre1990.csv](onset_review_pre1990.csv), so that `onset_review.csv`, whose fingerprint notebook 09 logged, stays unchanged.
+
+- **No event data before 1989** (UCDP GED starts in 1989), so deaths by armed group and by location are unknown.
+  - Every group listed in ACD for the onset year counts. The onset is `new` if one of them leads the fighting by UCDP's conflict description, or if all of them are new to this government. Otherwise the onset takes the quiet years of the returning group that fought most recently.
+  - `abroad` can only be assigned for onsets from 1989, where GED exists. Before that, an onset fought mostly outside the country is flagged `possibly_abroad` in the reason when the conflict's own description says so, and keeps its verdict otherwise.
+- **No history before 1946.** A group that fought the same government before 1946 looks new in UCDP's data; where this is known (for example a pre-war insurgency resuming), the verdict says so and is *medium* confidence.
+- **Spillover in the Cold War.** Many onsets coincide with a war between states. The rule is unchanged: a spillover requires the fighting to be part of, or produced by, a war between states the country fights that year or the year before. Support from a rival state (proxy war) is not enough unless that state's war with this country produced the conflict.
+- **Blindness.** No model has been evaluated on these years, and none will be until the next pre-registration. This review is blind to forecasts by construction.
 
 ## 2. Verdicts
 
@@ -131,3 +143,42 @@ Events available under each candidate target, from the panel and the review (ons
   - check the *medium* and *low* judgments;
   - choose and pre-register one primary target (section 4) and its at-risk set, with the cleaning step;
   - compute proper metrics (PR-AUC with intervals) on that target, pooling validation and test, then wait for UCDP 27.1 as the first truly unseen test.
+
+## 6. Onsets before 1990 (reviewed 2026-12-27)
+
+The extended build of the panel starts in 1946 ([docs/data_quality.md](../docs/data_quality.md), [docs/warehouse_migration.md](../docs/warehouse_migration.md)). Its 138 onsets with feature years 1946–1989 (onsets of 1947–1990) were reviewed under the rules of section 1 and their pre-1990 adaptation, with no model result: none exists for these years. Verdicts are in [onset_review_pre1990.csv](onset_review_pre1990.csv).
+
+| Verdict | Onsets | Cases (selection) |
+|---|---|---|
+| `new` | 110 | The first conflicts of newly independent states, coups, Cold War insurgencies (FARC 1964, Khmer Rouge 1967, PKK 1984, SPLM/A 1983) |
+| `relapse` | 14 | Bolivia 1952 (MNR), Tibet 1956 and 1959, Iran 1966 (KDPI after 1946), Iraq 1961 and 1973 (KDP), Philippines 1969 (CPP after the Huks), Malaysia 1974 and 1981 (CPM), Chad 1976 (FAN after Frolinat), Iran 1979, Lebanon 1982, Spain 1985 (ETA) |
+| `restart` | 7 | India 1961 (NNC), Laos 1963, Guatemala 1965, Indonesia 1967 (OPM), Chad 1986 (GUNT), Somalia 1986 (SNM), Iran 1990 (KDPI) |
+| `spillover` | 6 | Israel 1949 (after the 1948 war), Malaysia 1963 (the Confrontation with Indonesia), Cambodia 1978 (the Vietnam-created front, with Vietnam's invasion), Uganda 1979 (exiles with Tanzania's army), North Yemen 1979 (the NDF in the war with South Yemen), Laos 1989 (from Thailand, after the 1987–1988 border war) |
+| `abroad` | 1 | Chad 1989 (Deby's forces, from Darfur; the one case with event data) |
+
+The automatic class matched for 128 of 138; the 10 changes are 6 spillovers and 4 successor judgments (Iraq 1961, Philippines 1969, Chad 1976, Iran 1979). 24 verdicts are *medium* confidence, none *low*.
+
+**Four onsets are possibly abroad,** which cannot be measured without event data: France 1961 (the OAS, largely in Algeria, then French territory), South Africa 1966 (SWAPO in Namibia), and Mauritania and Morocco 1975 (POLISARIO in Western Sahara). They keep their verdict `new`, with the flag in the reason.
+
+**Post-independence continuations.** Malaya 1958, Laos 1959 and Sudan 1963 continue wars fought before independence, which are outside the panel. They are `new` for the state's government, with a note.
+
+**New conflicts were the large majority of onsets before 1990.** The share of `new` falls steadily:
+
+| Decade of the onset | 1940s | 1950s | 1960s | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
+|---|---|---|---|---|---|---|---|---|---|
+| Share `new` | 0.88 | 0.80 | 0.76 | 0.82 | 0.79 | 0.63 | 0.55 | 0.47 | 0.27 |
+
+Two things inflate the early share: UCDP's history starts in 1946, so a group active before then looks new (Iraq 1961 is a known case), and decolonisation created many states whose first conflict is necessarily new. The fall after 1990 is still clear: civil conflict has become a matter of the same conflicts coming back.
+
+**What this gives the next test.** In feature years 1946–1989, with 4,636 at-risk country-years:
+- 111 new armed conflicts (against 24 in the 2011–2024 evaluation years of notebook 09);
+- 110 onsets after at least two years of peace, fought at home.
+
+**Limits specific to these years.**
+- There is no event data, so who carried the fighting and where it took place are judged from UCDP's conflict list and the history of each war.
+- History before 1946 is missing: a group that fought before then looks new.
+- Many conflicts are proxy wars of the Cold War. The spillover rule is applied strictly: support from a rival state is not enough, so most proxy conflicts stay `new`.
+- One reviewer: the 24 *medium* verdicts should be checked against UCDP's conflict encyclopedia.
+
+**Not done yet.** `cliodynamics.targets` reads only `onset_review.csv` and stays unchanged, because its fingerprint is logged. The next pre-registration will add a loader for both review files and define the target on the 1946–2025 panel.
+

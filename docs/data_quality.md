@@ -1,5 +1,7 @@
 # Data quality report
 
+*The review below covers the 1990–2025 panel (built 2026-11-26), the default and the one used by every analysis so far. Coverage of the extended build before 1990 is in the last section.*
+
 Review of missing values in `fct_country_year_panel`, based on the missingness marts `fct_missingness_by_variable` and `fct_missingness_by_country` (built 2026-11-26). Panel: 176 states, 1990 to 2025, 58 variables besides the identifiers (targets, conflict variables, features and flags).
 
 To refresh the numbers, rebuild with `dbt build --select int_panel_presence+` and rerun the three queries at the end of this file.
@@ -110,3 +112,24 @@ group by iso3, country_name
 order by avg_share_present
 limit 20;
 ```
+
+## Coverage before 1990 (extended build, December 2026)
+
+The extended build (`panel_start_year: 1946`, used by the pre-1990 test) covers 1946–2025: 11,528 country-years, 180 countries. Share of country-years with a value, by decade:
+
+| Decade | Country-years | Countries | V-Dem | UN WPP | EPR | WDI GDP | WDI infant mortality | WID | IMF WEO | PSI |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1940s (1946–49) | 304 | 82 | 0.99 | 0.00 | 1.00 | 0.00 | 0.00 | 0.23 | 0.00 | 0.00 |
+| 1950s | 864 | 92 | 1.00 | 0.97 | 1.00 | 0.00 | 0.00 | 0.25 | 0.00 | 0.00 |
+| 1960s | 1,246 | 136 | 1.00 | 0.97 | 1.00 | 0.76 | 0.81 | 0.22 | 0.00 | 0.00 |
+| 1970s | 1,439 | 150 | 1.00 | 0.98 | 1.00 | 0.84 | 0.91 | 0.20 | 0.00 | 0.00 |
+| 1980s | 1,505 | 151 | 0.98 | 0.98 | 1.00 | 0.91 | 0.96 | 0.98 | 0.10 | 0.25 |
+| 1990s | 1,673 | 171 | 0.98 | 1.00 | 1.00 | 0.97 | 0.99 | 1.00 | 0.47 | 0.69 |
+
+- **Well covered from 1946 or 1950:** conflict history (UCDP), governance (V-Dem), ethnic exclusion (EPR), borders (COW), and demography (UN WPP, from 1950).
+- **From 1960:** the World Bank series, sparse at first (76% for GDP per capita in the 1960s).
+- **From 1980:** inequality (WID, about 20% coverage before), public finances (IMF WEO), and therefore the cliodynamic indices.
+- **A test before 1990 measures mostly conflict history, governance, demography and ethnic exclusion.** The economic and fiscal features enter as missing values with their indicators.
+
+Civil-conflict onsets with a known outcome: 138 in feature years 1946–1989, against 152 in 1990–2024.
+

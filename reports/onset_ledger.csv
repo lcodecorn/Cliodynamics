@@ -1,154 +1,292 @@
-iso3,country,feature_year,onset_year,period,conflict_ids,incompatibility,territory,groups,new_groups,new_groups_deaths_share,lead_returning_group,lead_returning_quiet_years,country_years_since_conflict,ged_deaths,ged_deaths_in_country,share_in_country,acd_intensity,internationalized,state_supporters_of_rebels,interstate_war_same_time,near_threshold,country_restart,suggested_class
-DZA,Algeria,1990,1991,development,386,government,,Takfir wa'l Hijra (34),Takfir wa'l Hijra,1.0,,,28,34,34,1.0,1,False,,,True,False,new
-BDI,Burundi,1990,1991,development,287,government,,Palipehutu (272),Palipehutu,1.0,,,25,272,272,1.0,1,False,,,False,False,new
-DJI,Djibouti,1990,1991,development,379,government,,FRUD (60),FRUD,1.0,,,13,60,60,1.0,1,False,,,False,False,new
-HTI,Haiti,1990,1991,development,381,government,,Military faction (forces of Raoul Cédras) (160),Military faction (forces of Raoul Cédras),1.0,,,1,160,160,1.0,1,False,,,False,True,new
-NER,Niger,1990,1991,development,430,government,,FLAA (40),FLAA,1.0,,,30,40,40,1.0,1,False,,Government of Iraq vs Government of Kuwait,True,False,new
-SLE,Sierra Leone,1990,1991,development,382,government,,RUF (552),RUF,1.0,,,29,552,552,1.0,1,True,,Government of Iraq vs Government of Kuwait,False,False,new
-ESP,Spain,1990,1991,development,342,territory,Basque,ETA (45),,0.0,ETA,3.0,3,45,45,1.0,1,False,,Government of Iraq vs Government of Kuwait,True,False,relapse
-SRB,Yugoslavia,1990,1991,development,384; 385,territory,Croatia; Slovenia,Republic of Croatia (2933); Republic of Slovenia (64); Croatian irregulars (25),Republic of Slovenia; Republic of Croatia; Croatian irregulars,1.0,,,44,3022,3022,1.0,2,False,,,False,False,new
-MDA,Moldova,1991,1992,development,394,territory,Dniestr,PMR (585),PMR,1.0,,,0,585,585,1.0,1,False,,,False,False,new
-PNG,Papua New Guinea,1991,1992,development,369,territory,Bougainville,BRA (35),,0.0,BRA,1.0,1,35,33,0.943,1,False,,,True,True,restart
-SEN,Senegal,1991,1992,development,375,territory,Casamance,MFDC (78),,0.0,MFDC,1.0,1,78,76,0.974,1,False,,Government of Iraq vs Government of Kuwait,False,True,restart
-TJK,Tajikistan,1991,1992,development,395,government,,UTO (2936); PFT (419),PFT; UTO,1.0,,,0,3355,3355,1.0,2,True, Government of Uzbekistan,,False,False,new
-VEN,Venezuela,1991,1992,development,277,government,,Military faction (forces of Hugo Chávez) (144),Military faction (forces of Hugo Chávez),1.0,,,9,144,144,1.0,1,False,,,False,False,new
-COG,Congo,1992,1993,development,408,government,,Ninjas (53),Ninjas,1.0,,,32,53,53,1.0,1,False,,,False,False,new
-EGY,Egypt,1992,1993,development,391,government,,al-Gama'a al-Islamiyya (103),al-Gama'a al-Islamiyya,1.0,,,46,103,103,1.0,1,False,,,False,False,new
-IRN,Iran (Persia),1992,1993,development,205; 338,government; territory,Kurdistan,KDPI (110); MEK (76),,0.0,KDPI,2.0,1,186,153,0.823,1,False,,,False,True,relapse
-RUS,Russia (Soviet Union),1992,1993,development,399,government,,Parliamentary Forces (145),Parliamentary Forces,1.0,,,1,145,145,1.0,1,False,,,False,True,new
-BDI,Burundi,1993,1994,development,287,government,,CNDD (56),CNDD,1.0,,,1,56,56,1.0,1,False,,,False,True,new
-MLI,Mali,1993,1994,development,372,territory,Azawad,FIAA (106),FIAA,1.0,,,2,106,106,1.0,1,False,,,False,False,new
-MEX,Mexico,1993,1994,development,400,government,,EZLN (145),EZLN,1.0,,,47,145,145,1.0,1,False,,,False,False,new
-NER,Niger,1993,1994,development,373,territory,Air and Azawad,CRA (50),CRA,1.0,,,1,50,50,1.0,1,False,,,False,True,new
-PAK,Pakistan,1993,1994,development,404,government,,MQM (38),,0.0,MQM,3.0,3,38,38,1.0,1,False,,Government of India vs Government of Pakistan,True,False,relapse
-UGA,Uganda,1993,1994,development,314,government,,LRA (149); UPA (1),,0.0,LRA,2.0,1,150,150,1.0,1,False,,,False,True,relapse
-YEM,Yemen (Arab Republic of Yemen),1993,1994,development,402,territory,South Yemen,Democratic Republic of Yemen (1489),Democratic Republic of Yemen,1.0,,,11,1489,1489,1.0,2,False,,,False,False,new
-SEN,Senegal,1994,1995,development,375,territory,Casamance,MFDC (299),,0.0,MFDC,1.0,1,299,299,1.0,1,False,,,False,True,restart
-COD,"Congo, Democratic Republic of (Zaire)",1995,1996,development,283,government,,AFDL (1289),AFDL,1.0,,,17,1289,1289,1.0,2,True,Government of Rwanda,,False,False,new
-IRN,Iran (Persia),1995,1996,development,205,territory,Kurdistan,KDPI (27),,0.0,KDPI,2.0,2,27,23,0.852,1,False,,,True,False,relapse
-MEX,Mexico,1995,1996,development,400,government,,EPR (37); EZLN (6),EPR,0.86,EZLN,1.0,1,43,43,1.0,1,False,,,True,True,new
-NPL,Nepal,1995,1996,development,269,government,,CPN-M (44),CPN-M,1.0,,,33,44,44,1.0,1,False,,,True,False,new
-RWA,Rwanda,1995,1996,development,374,government,,ALiR (124),ALiR,1.0,,,1,124,124,1.0,1,False,,,False,True,new
-AZE,Azerbaijan,1996,1997,development,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (29),,0.0,Republic of Artsakh,2.0,1,29,29,1.0,1,True,Government of Armenia,,True,True,relapse
-TCD,Chad,1996,1997,development,288,government,,FARF (58); MDD (39),FARF,0.598,MDD,3.0,2,97,97,1.0,1,False,,,False,False,new
-COM,Comoros,1996,1997,development,407,territory,Anjouan,MPA/Republic of Anjouan (56),MPA/Republic of Anjouan,1.0,,,7,56,56,1.0,1,False,,,False,False,new
-COG,Congo,1996,1997,development,408,government,,Cobras (10000); Cocoyes (33),Cobras; Cocoyes,1.0,,,3,10033,10000,0.997,2,True," Government of Angola, Government of Chad",,False,False,new
-ERI,Eritrea,1996,1997,development,326,government,,EIJM - AS (31),EIJM - AS,1.0,,,3,31,31,1.0,1,False,,,True,False,new
-IDN,Indonesia,1996,1997,development,330,territory,East Timor,CNRT (56),,0.0,CNRT,4.0,4,56,56,1.0,1,False,,,False,False,relapse
-NER,Niger,1996,1997,development,430,government,,UFRA (62),UFRA,1.0,,,1,62,62,1.0,1,False,,,False,True,new
-SEN,Senegal,1996,1997,development,375,territory,Casamance,MFDC (319),,0.0,MFDC,1.0,1,319,319,1.0,1,False,,,False,True,restart
-ETH,Ethiopia,1997,1998,development,329; 413,territory,Ogaden; Oromiya,ONLF (25); OLF (25),,0.0,ONLF,1.0,1,50,50,1.0,1,False,,Government of Eritrea vs Government of Ethiopia,False,True,restart
-GNB,Guinea-Bissau,1997,1998,development,410,government,,"Military Junta for the Consolidation of Democracy, Peace and Justice (505)","Military Junta for the Consolidation of Democracy, Peace and Justice",1.0,,,23,505,505,1.0,1,True,,,False,False,new
-LSO,Lesotho,1997,1998,development,411,government,,Military faction (Lesotho) (78),Military faction (Lesotho),1.0,,,31,78,78,1.0,1,True,,,False,False,new
-GBR,United Kingdom,1997,1998,development,315,territory,Northern Ireland,RIRA (29),RIRA,1.0,,,6,29,29,1.0,1,False,,,True,False,new
-SRB,Yugoslavia,1997,1998,development,412,territory,Kosovo,UCK (1235),UCK,1.0,,,5,1235,1235,1.0,2,False,,,False,False,new
-DJI,Djibouti,1998,1999,development,379,government,,FRUD-C (25),FRUD-C,1.0,,,4,25,25,1.0,1,False,,,True,False,new
-ERI,Eritrea,1998,1999,development,326,government,,EIJM - AS (25),,0.0,EIJM - AS,1.0,1,25,25,1.0,1,False,,Government of Eritrea vs Government of Ethiopia,True,True,restart
-IRN,Iran (Persia),1998,1999,development,338,government,,MEK (28),,0.0,MEK,1.0,1,28,19,0.679,1,False,,,True,True,restart
-RUS,Russia (Soviet Union),1998,1999,development,401; 414,territory,Chechnya; Dagestan,Chechen Republic of Ichkeria (5769); Wahhabi movement of the Buinaksk district (85),Wahhabi movement of the Buinaksk district,0.015,Chechen Republic of Ichkeria,2.0,2,5854,5854,1.0,2,False,,,False,False,relapse
-UZB,Uzbekistan,1998,1999,development,415,government,,IMU (67),IMU,1.0,,,7,67,50,0.746,1,False,,,False,False,new
-GIN,Guinea,1999,2000,development,307,government,,RFDG (217),RFDG,1.0,,,41,217,217,1.0,1,False,,,False,False,new
-LBR,Liberia,1999,2000,development,341,government,,LURD (57),LURD,1.0,,,9,57,57,1.0,1,False,,,False,False,new
-SEN,Senegal,1999,2000,development,375,territory,Casamance,MFDC (47),,0.0,MFDC,1.0,1,47,47,1.0,1,False,,,True,True,restart
-TJK,Tajikistan,1999,2000,development,395,government,,Forces of Mullo Abdullo (46),Forces of Mullo Abdullo,1.0,,,1,46,46,1.0,1,False,,,True,True,new
-CAF,Central African Republic,2000,2001,development,416,government,,Military faction (forces of André Kolingba) (195),Military faction (forces of André Kolingba),1.0,,,40,195,195,1.0,1,True,,,False,False,new
-MKD,Macedonia (Former Yugoslav Republic of),2000,2001,development,417,government,,UCK (72),UCK,1.0,,,9,72,72,1.0,1,False,,,False,False,new
-SOM,Somalia,2000,2001,development,337,government,,SRRC (228),SRRC,1.0,,,4,228,228,1.0,1,False,,,False,False,new
-USA,United States of America,2000,2001,development,418,government,,al-Qaida (1583),al-Qaida,1.0,,,54,1583,233,0.147,2,True,,"Government of Afghanistan vs Government of United Kingdom, Government of United States of America",False,False,abroad
-COG,Congo,2001,2002,development,408,government,,Ntsiloulous (167),,0.0,Ntsiloulous,2.0,2,167,167,1.0,1,True,,,False,False,relapse
-CIV,Cote DIvoire,2001,2002,development,419,government,,MPCI (580); MPIGO (81); MJP (16),MJP; MPCI; MPIGO,1.0,,,41,677,677,1.0,1,False,,,False,False,new
-ERI,Eritrea,2002,2003,development,326,government,,EIJM - AS (57),,0.0,EIJM - AS,3.0,3,57,57,1.0,1,False,,,False,False,relapse
-SEN,Senegal,2002,2003,development,375,territory,Casamance,MFDC (39),,0.0,MFDC,2.0,2,39,39,1.0,1,False,,,True,False,relapse
-LKA,Sri Lanka (Ceylon),2002,2003,development,352,territory,Eelam,LTTE (29),,0.0,LTTE,1.0,1,29,29,1.0,1,False,,,True,True,restart
-THA,Thailand,2002,2003,development,423,territory,Patani,Patani insurgents (26),Patani insurgents,1.0,,,20,26,26,1.0,1,False,,,True,False,new
-GEO,Georgia,2003,2004,development,393,territory,South Ossetia,Republic of South Ossetia (27),,0.0,Republic of South Ossetia,11.0,10,27,27,1.0,1,False,,,True,False,relapse
-HTI,Haiti,2003,2004,development,381,government,,FLRN (146); OP Lavalas (61),FLRN; OP Lavalas,1.0,,,12,207,207,1.0,1,False,,,False,False,new
-IRQ,Iraq,2003,2004,development,259,government,,IS (2422); al-Mahdi Army (1258); Ansar al-Islam (414); SCIRI (5); RJF (5),Ansar al-Islam; IS; RJF; al-Mahdi Army,0.999,SCIRI,7.0,7,4104,4104,1.0,2,True,,"Government of Australia, Government of United Kingdom, Government of United States of America vs Government of Iraq",False,False,new
-NGA,Nigeria,2003,2004,development,424; 425,territory,Niger Delta; Northern Nigeria,Ahlul Sunnah Jamaa (84); NDPVF (67),Ahlul Sunnah Jamaa; NDPVF,1.0,,,33,151,151,1.0,1,False,,,False,False,new
-PAK,Pakistan,2003,2004,development,325,territory,Balochistan,BLA (43),BLA,1.0,,,7,43,43,1.0,1,False,,Government of India vs Government of Pakistan,True,False,new
-UZB,Uzbekistan,2003,2004,development,415,government,,JIG (37),JIG,1.0,,,3,37,37,1.0,1,False,,,True,False,new
-AZE,Azerbaijan,2004,2005,development,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (25),,0.0,Republic of Artsakh,6.0,6,25,24,0.96,1,True,Government of Armenia,,True,False,relapse
-BGD,Bangladesh,2004,2005,development,11350,government,,PBCP (32); PBCP-J (30),PBCP-J; PBCP,1.0,,,13,62,62,1.0,1,False,,,False,False,new
-TCD,Chad,2004,2005,development,288,government,,FUCD (100),FUCD,1.0,,,1,100,100,1.0,1,False,,,False,True,new
-COD,"Congo, Democratic Republic of (Zaire)",2004,2005,development,283,government,,RNL (34),RNL,1.0,,,3,34,34,1.0,1,False,,,True,False,new
-IRN,Iran (Persia),2004,2005,development,338,government,,PJAK (28); Jondullah (10),PJAK; Jondullah,1.0,,,3,38,29,0.763,1,False,,,True,False,new
-LKA,Sri Lanka (Ceylon),2004,2005,development,352,territory,Eelam,LTTE (88),,0.0,LTTE,1.0,1,88,88,1.0,1,False,,,False,True,restart
-CAF,Central African Republic,2005,2006,development,416,government,,Seleka (46),Seleka,1.0,,,3,46,46,1.0,1,True,,,True,False,new
-PAK,Pakistan,2005,2006,development,325,territory,Balochistan,Baloch Ittehad (157); BLA (43),Baloch Ittehad,0.785,BLA,1.0,1,200,200,1.0,1,False,,,False,True,new
-SOM,Somalia,2005,2006,development,337,government,,ARS/UIC (547),ARS/UIC,1.0,,,3,547,547,1.0,1,True,Government of Eritrea,,False,False,new
-AGO,Angola,2006,2007,development,387,territory,Cabinda,FLEC-FAC (25),,0.0,FLEC-FAC,2.0,2,25,25,1.0,1,False,,,True,False,relapse
-MLI,Mali,2006,2007,development,372,territory,Azawad,ATNMC (39),ATNMC,1.0,,,12,39,39,1.0,1,False,,,True,False,new
-NER,Niger,2006,2007,development,430,government,,MNJ (81),MNJ,1.0,,,9,81,81,1.0,1,False,,,False,False,new
-PER,Peru,2006,2007,development,292,government,,Sendero Luminoso (32),,0.0,Sendero Luminoso,7.0,7,32,32,1.0,1,False,,,True,False,relapse
-AZE,Azerbaijan,2007,2008,development,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (30),,0.0,Republic of Artsakh,2.0,2,30,30,1.0,1,True,Government of Armenia,,True,False,relapse
-BDI,Burundi,2007,2008,development,287,government,,Palipehutu-FNL (226),,0.0,Palipehutu-FNL,1.0,1,226,226,1.0,1,False,,,False,True,restart
+iso3,country,feature_year,onset_year,period,conflict_ids,incompatibility,territory,groups,new_groups,new_groups_deaths_share,lead_returning_group,lead_returning_quiet_years,country_years_since_conflict,ged_deaths,ged_deaths_in_country,share_in_country,acd_intensity,internationalized,state_supporters_of_rebels,interstate_war_same_time,ged_available,near_threshold,country_restart,suggested_class
+PRY,Paraguay,1946,1947,before 1990,220,government,,"Opposition coalition (Febreristas, Liberals and Communists) (0)","Opposition coalition (Febreristas, Liberals and Communists)",1.0,,,0,0,0,,2,False,,,False,,False,new
+CRI,Costa Rica,1947,1948,before 1990,225,government,,National Liberation Army (0),National Liberation Army,1.0,,,1,0,0,,2,False,,,False,,True,new
+IND,India,1947,1948,before 1990,227,government,,CPI (0),CPI,1.0,,,0,0,0,,2,False,,Government of Hyderabad vs Government of India; Government of India vs Government of Pakistan,False,,False,new
+YEM,Yemen (Arab Republic of Yemen),1947,1948,before 1990,230,government,,Opposition coalition (0),Opposition coalition,1.0,,,1,0,0,,2,False,,,False,,True,new
+BOL,Bolivia,1948,1949,before 1990,200,government,,MNR (0),MNR,1.0,,,2,0,0,,1,False,,,False,,False,new
+GTM,Guatemala,1948,1949,before 1990,233,government,,Military faction (Guatemala) (0),Military faction (Guatemala),1.0,,,2,0,0,,1,False,,,False,,False,new
+ISR,Israel,1948,1949,before 1990,234,territory,Palestine,Palestinian insurgents (0),Palestinian insurgents,1.0,,,0,0,0,,1,False,,"Government of Egypt, Government of Iraq, Government of Jordan, Government of Lebanon, Government of Syria vs Government of Israel",False,,False,new
+IDN,Indonesia,1949,1950,before 1990,237,territory,South Moluccas,Republic of South Moluccas (0),Republic of South Moluccas,1.0,,,3,0,0,,2,False,,,False,,False,new
+THA,Thailand,1950,1951,before 1990,240,government,,Military faction (navy) (0),Military faction (navy),1.0,,,4,0,0,,1,False,,Government of North Korea vs Government of South Korea,False,,False,new
+BOL,Bolivia,1951,1952,before 1990,200,government,,MNR (0),,0.0,MNR,2.0,2,0,0,,1,False,,,False,,False,relapse
+CUB,Cuba,1952,1953,before 1990,242,government,,M-26-7 (0),M-26-7,1.0,,,6,0,0,,1,False,,,False,,False,new
+IDN,Indonesia,1952,1953,before 1990,243,government,,Darul Islam (0),Darul Islam,1.0,,,2,0,0,,2,False,,,False,,False,new
+GTM,Guatemala,1953,1954,before 1990,233,government,,Forces of Carlos Castillo Armas (0),Forces of Carlos Castillo Armas,1.0,,,4,0,0,,1,False,,,False,,False,new
+PRY,Paraguay,1953,1954,before 1990,220,government,,Military faction (forces of Alfredo Stroessner) (0),Military faction (forces of Alfredo Stroessner),1.0,,,6,0,0,,1,False,,,False,,False,new
+ARG,Argentina,1954,1955,before 1990,247,government,,1113 (0); 736 (0),1113; 736,1.0,,,8,0,0,,1,False,,,False,,False,new
+VDR,"Vietnam, Republic of",1954,1955,before 1990,249,territory,South Vietnam,FNL (0),FNL,1.0,,,0,0,0,,2,False,,,False,,False,new
+CHN,China,1955,1956,before 1990,236,territory,Tibet,Tibet (0),,0.0,Tibet,5.0,5,0,0,,2,False,,,False,,False,relapse
+CUB,Cuba,1955,1956,before 1990,242,government,,M-26-7 (0),,0.0,M-26-7,2.0,2,0,0,,1,False,,,False,,False,relapse
+IND,India,1955,1956,before 1990,251,territory,Nagaland,NNC (0),NNC,1.0,,,4,0,0,,1,False,,,False,,False,new
+OMN,Oman,1956,1957,before 1990,258,territory,Oman,State of Oman/Free Oman (0),State of Oman/Free Oman,1.0,,,10,0,0,,1,True,,,False,,False,new
+IDN,Indonesia,1957,1958,before 1990,243,government,,Darul Islam (0); 218 (0); 219 (0),218; 219,1.0,Darul Islam,4.0,4,0,0,,2,False,,,False,,False,new
+IRQ,Iraq,1957,1958,before 1990,259,government,,Military faction (free Officers Movement) (0),Military faction (free Officers Movement),1.0,,,11,0,0,,1,False,,,False,,False,new
+LBN,Lebanon,1957,1958,before 1990,260,government,,Independent Nasserite Movement (0),Independent Nasserite Movement,1.0,,,11,0,0,,2,False,,,False,,False,new
+MYS,Malaysia,1957,1958,before 1990,261,government,,CPM (0),CPM,1.0,,,0,0,0,,1,True,,,False,,False,new
+CHN,China,1958,1959,before 1990,236,territory,Tibet,Tibet (0),,0.0,Tibet,2.0,2,0,0,,2,False,,Government of China vs Government of Taiwan,False,,False,relapse
+LAO,Laos,1958,1959,before 1990,262,government,,Pathet Lao (0),Pathet Lao,1.0,,,4,0,0,,2,False,,,False,,False,new
+ETH,Ethiopia,1959,1960,before 1990,267,government,,Military faction (forces of Mengistu Neway) (0),Military faction (forces of Mengistu Neway),1.0,,,13,0,0,,1,False,,,False,,False,new
+NPL,Nepal,1959,1960,before 1990,269,government,,NC (0),NC,1.0,,,13,0,0,,1,False,,,False,,False,new
+CUB,Cuba,1960,1961,before 1990,242,government,,Cuban Revolutionary Council (0),Cuban Revolutionary Council,1.0,,,2,0,0,,1,True,Government of United States of America,,False,,False,new
+FRA,France,1960,1961,before 1990,270,government,,OAS (0),OAS,1.0,,,14,0,0,,2,False,,Government of France vs Government of Tunisia,False,,False,new
+IND,India,1960,1961,before 1990,251,territory,Nagaland,NNC (0),,0.0,NNC,1.0,1,0,0,,1,False,,,False,,True,restart
+IRQ,Iraq,1960,1961,before 1990,271,territory,Kurdistan,KDP (0),KDP,1.0,,,1,0,0,,2,False,,,False,,True,new
+VEN,Venezuela,1961,1962,before 1990,277,government,,Military faction (navy) (0),Military faction (navy),1.0,,,15,0,0,,1,False,,,False,,False,new
+YEM,Yemen (Arab Republic of Yemen),1961,1962,before 1990,230,government,,Royalists (0),Royalists,1.0,,,13,0,0,,2,True,,,False,,False,new
+ARG,Argentina,1962,1963,before 1990,247,government,,Military faction (colorados) (0),Military faction (colorados),1.0,,,7,0,0,,1,False,,,False,,False,new
+GTM,Guatemala,1962,1963,before 1990,233,government,,FAR I (0),FAR I,1.0,,,8,0,0,,1,False,,,False,,False,new
+LAO,Laos,1962,1963,before 1990,262,government,,Pathet Lao (0),,0.0,Pathet Lao,1.0,1,0,0,,2,True,Government of Vietnam (North Vietnam),,False,,True,restart
+MYS,Malaysia,1962,1963,before 1990,280,territory,North Borneo,CCO (0),CCO,1.0,,,2,0,0,,1,False,,Government of Indonesia vs Government of Malaysia,False,,False,new
+SDN,Sudan,1962,1963,before 1990,282,territory,Southern Sudan,SSLM (0),SSLM,1.0,,,6,0,0,,2,False,,,False,,False,new
+COL,Colombia,1963,1964,before 1990,289,government,,FARC (0),FARC,1.0,,,17,0,0,,1,False,,,False,,False,new
+COD,"Congo, Democratic Republic of (Zaire)",1963,1964,before 1990,283,government,,CNL (0),CNL,1.0,,,1,0,0,,2,False,,,False,,True,new
+ETH,Ethiopia,1963,1964,before 1990,275; 329,territory,Eritrea; Ogaden,Ogaden Liberation Front (0); ELF (0),Ogaden Liberation Front; ELF,1.0,,,3,0,0,,1,False,,Government of Ethiopia vs Government of Somalia,False,,False,new
+GAB,Gabon,1963,1964,before 1990,284,government,,Military faction (forces loyal to Léon M'Ba) (0),Military faction (forces loyal to Léon M'Ba),1.0,,,3,0,0,,1,True,Government of France,,False,,False,new
+BDI,Burundi,1964,1965,before 1990,287,government,,Military faction (forces loyal to Gervais Nyangoma) (0),Military faction (forces loyal to Gervais Nyangoma),1.0,,,2,0,0,,1,False,,,False,,False,new
+DOM,Dominican Republic,1964,1965,before 1990,290,government,,Military faction (constitutionalists) (0),Military faction (constitutionalists),1.0,,,18,0,0,,1,False,,,False,,False,new
+GTM,Guatemala,1964,1965,before 1990,233,government,,FAR I (0),,0.0,FAR I,1.0,1,0,0,,1,False,,,False,,True,restart
+IDN,Indonesia,1964,1965,before 1990,291,territory,West Papua,OPM (0),OPM,1.0,,,3,0,0,,1,False,,Government of Indonesia vs Government of Malaysia,False,,False,new
+PER,Peru,1964,1965,before 1990,292,government,,748 (0); 749 (0),748; 749,1.0,,,18,0,0,,1,False,,,False,,False,new
+TCD,Chad,1965,1966,before 1990,288,government,,Frolinat (0),Frolinat,1.0,,,5,0,0,,1,False,,,False,,False,new
+GHA,Ghana,1965,1966,before 1990,295,government,,NLC (0),NLC,1.0,,,8,0,0,,1,False,,,False,,False,new
+IRN,Iran (Persia),1965,1966,before 1990,205,territory,Kurdistan,KDPI (0),,0.0,KDPI,19.0,19,0,0,,1,False,,,False,,False,relapse
+NGA,Nigeria,1965,1966,before 1990,297,government,,Military faction (forces of Patrick Nzeogwu) (0),Military faction (forces of Patrick Nzeogwu),1.0,,,5,0,0,,1,False,,,False,,False,new
+ZAF,South Africa,1965,1966,before 1990,298,territory,Namibia,SWAPO (0),SWAPO,1.0,,,19,0,0,,1,False,,,False,,False,new
+SYR,Syria,1965,1966,before 1990,299,government,,Military faction (forces loyal to Nureddin Atassi and Youssef Zeayen) (0),Military faction (forces loyal to Nureddin Atassi and Youssef Zeayen),1.0,,,19,0,0,,1,False,,,False,,False,new
+BOL,Bolivia,1966,1967,before 1990,200,government,,ELN (0),ELN,1.0,,,14,0,0,,1,False,,,False,,False,new
+KHM,Cambodia (Kampuchea),1966,1967,before 1990,300,government,,KR (0),KR,1.0,,,13,0,0,,2,False,,,False,,False,new
+COD,"Congo, Democratic Republic of (Zaire)",1966,1967,before 1990,283,government,,Military Faction (Forces of Jean Schramme) (0),Military Faction (Forces of Jean Schramme),1.0,,,1,0,0,,1,False,,,False,,True,new
+IDN,Indonesia,1966,1967,before 1990,291,territory,West Papua,OPM (0),,0.0,OPM,1.0,1,0,0,,1,False,,Government of Indonesia vs Government of Malaysia,False,,True,restart
+ZWE,Zimbabwe (Rhodesia),1966,1967,before 1990,318,government,,ZAPU (0),ZAPU,1.0,,,1,0,0,,1,False,,,False,,True,new
+OMN,Oman,1968,1969,before 1990,317,government,,PFLO (0),PFLO,1.0,,,11,0,0,,1,True,,,False,,False,new
+PHL,Philippines,1968,1969,before 1990,209,government,,CPP (0),CPP,1.0,,,14,0,0,,1,False,,Government of South Vietnam vs Government of Vietnam (North Vietnam),False,,False,new
+MDG,Madagascar,1970,1971,before 1990,310,government,,Monima  (0),Monima ,1.0,,,10,0,0,,1,False,,,False,,False,new
+MAR,Morocco,1970,1971,before 1990,311,government,,Military faction (forces of Mohamed Madbouh) (0),Military faction (forces of Mohamed Madbouh),1.0,,,14,0,0,,1,False,,,False,,False,new
+PAK,Pakistan,1970,1971,before 1990,312,territory,East Pakistan,Mukti Bahini (0),Mukti Bahini,1.0,,,23,0,0,,2,False,,Government of India vs Government of Pakistan,False,,False,new
+LKA,Sri Lanka (Ceylon),1970,1971,before 1990,313,government,,JVP (0),JVP,1.0,,,22,0,0,,2,False,,,False,,False,new
+UGA,Uganda,1970,1971,before 1990,314,government,,Military faction (forces of Idi Amin) (0),Military faction (forces of Idi Amin),1.0,,,8,0,0,,1,False,,,False,,False,new
+GBR,United Kingdom,1970,1971,before 1990,315,territory,Northern Ireland,PIRA (0),PIRA,1.0,,,24,0,0,,1,False,,,False,,False,new
+SLV,El Salvador,1971,1972,before 1990,316,government,,Military faction (forces of Benjamin Mejia) (0),Military faction (forces of Benjamin Mejia),1.0,,,25,0,0,,1,False,,,False,,False,new
+URY,Uruguay,1971,1972,before 1990,319,government,,MLN/Tupamaros (0),MLN/Tupamaros,1.0,,,25,0,0,,1,False,,,False,,False,new
+CHL,Chile,1972,1973,before 1990,321,government,,"Military faction (forces of Augusto Pinochet, Toribio Merino and Leigh Guzman)  (0)","Military faction (forces of Augusto Pinochet, Toribio Merino and Leigh Guzman) ",1.0,,,26,0,0,,1,False,,,False,,False,new
+IRQ,Iraq,1972,1973,before 1990,271,territory,Kurdistan,KDP (0),,0.0,KDP,2.0,2,0,0,,1,False,,,False,,False,relapse
+ZWE,Zimbabwe (Rhodesia),1972,1973,before 1990,318,government,,ZAPU (0); ZANU (0),ZANU,1.0,ZAPU,4.0,4,0,0,,1,False,,,False,,False,new
+ARG,Argentina,1973,1974,before 1990,247,government,,ERP (0),ERP,1.0,,,10,0,0,,1,False,,,False,,False,new
+MYS,Malaysia,1973,1974,before 1990,261,government,,CPM (0),,0.0,CPM,13.0,7,0,0,,1,False,,,False,,False,relapse
+PAK,Pakistan,1973,1974,before 1990,325,territory,Balochistan,BLF (0),BLF,1.0,,,2,0,0,,2,False,,,False,,False,new
+THA,Thailand,1973,1974,before 1990,240,government,,CPT (0),CPT,1.0,,,22,0,0,,1,False,,,False,,False,new
+UGA,Uganda,1973,1974,before 1990,314,government,,Military faction (forces of Charles Arube) (0),Military faction (forces of Charles Arube),1.0,,,1,0,0,,1,False,,,False,,True,new
+BGD,Bangladesh,1974,1975,before 1990,322,territory,Chittagong Hill Tracts,PCJSS (0),PCJSS,1.0,,,3,0,0,,1,False,,,False,,False,new
+IDN,Indonesia,1974,1975,before 1990,330,territory,East Timor,CNRT (0),CNRT,1.0,,,5,0,0,,2,False,,,False,,False,new
+LBN,Lebanon,1974,1975,before 1990,260,government,,NSF (0),NSF,1.0,,,16,0,0,,1,False,,,False,,False,new
+MRT,Mauritania,1974,1975,before 1990,428,territory,Sahrawi Arab Democratic Republic (Western Sahara),POLISARIO (0),POLISARIO,1.0,,,14,0,0,,1,False,,,False,,False,new
+MAR,Morocco,1974,1975,before 1990,331,territory,Sahrawi Arab Democratic Republic (Western Sahara),POLISARIO (0),POLISARIO,1.0,,,3,0,0,,1,False,,,False,,False,new
+TCD,Chad,1975,1976,before 1990,288,government,,FAN (0),FAN,1.0,,,3,0,0,,1,False,,,False,,False,new
+SDN,Sudan,1975,1976,before 1990,309,government,,National Front (0),National Front,1.0,,,3,0,0,,1,False,,,False,,False,new
+COD,"Congo, Democratic Republic of (Zaire)",1976,1977,before 1990,283,government,,FLNC (0),FLNC,1.0,,,9,0,0,,1,True,,,False,,False,new
+MOZ,Mozambique,1976,1977,before 1990,332,government,,Renamo (0),Renamo,1.0,,,1,0,0,,1,False,,,False,,True,new
+NIC,Nicaragua,1976,1977,before 1990,336,government,,FSLN (0),FSLN,1.0,,,30,0,0,,1,False,,,False,,False,new
+AFG,Afghanistan,1977,1978,before 1990,333,government,,PDPA (0),PDPA,1.0,,,31,0,0,,2,False,,,False,,False,new
+KHM,Cambodia (Kampuchea),1977,1978,before 1990,300,government,,KNUFNS (0),KNUFNS,1.0,,,2,0,0,,2,True,Government of Vietnam (North Vietnam),Government of Cambodia (Kampuchea) vs Government of Thailand; Government of Cambodia (Kampuchea) vs Government of Vietnam (North Vietnam),False,,False,new
+ESP,Spain,1977,1978,before 1990,342,territory,Basque,ETA (0),ETA,1.0,,,31,0,0,,1,False,,,False,,False,new
+SLV,El Salvador,1978,1979,before 1990,316,government,,753 (0); 754 (0),753; 754,1.0,,,6,0,0,,1,False,,,False,,False,new
+IND,India,1978,1979,before 1990,335,territory,Tripura,TNV (0),TNV,1.0,,,7,0,0,,1,False,,,False,,False,new
+IRN,Iran (Persia),1978,1979,before 1990,205; 338; 339,government; territory,Arabistan; Kurdistan,KDPI (0); MEK (0); APCO (0),MEK; APCO,1.0,KDPI,10.0,10,0,0,,2,False,,,False,,False,new
+SAU,Saudi Arabia,1978,1979,before 1990,340,government,,JSM (0),JSM,1.0,,,32,0,0,,1,False,,,False,,False,new
+SYR,Syria,1978,1979,before 1990,299,government,,Muslim Brotherhood (0),Muslim Brotherhood,1.0,,,12,0,0,,1,False,,,False,,False,new
+UGA,Uganda,1978,1979,before 1990,314,government,,Kikosi Maalum (0); 478 (0); 479 (0),478; 479,1.0,Kikosi Maalum,6.0,4,0,0,,1,True,Government of Tanzania,Government of Tanzania vs Government of Uganda,False,,False,new
+YEM,Yemen (Arab Republic of Yemen),1978,1979,before 1990,230,government,,NDF (0),NDF,1.0,,,8,0,0,,1,False,,Government of South Yemen vs Government of Yemen (North Yemen),False,,False,new
+LBR,Liberia,1979,1980,before 1990,341,government,,Military faction (forces of Samuel Doe) (0),Military faction (forces of Samuel Doe),1.0,,,33,0,0,,1,False,,,False,,False,new
+TUN,Tunisia,1979,1980,before 1990,343,government,,Résistance Armée Tunisienne (0),Résistance Armée Tunisienne,1.0,,,23,0,0,,1,False,,,False,,False,new
+GMB,Gambia,1980,1981,before 1990,344,government,,NRC (0),NRC,1.0,,,15,0,0,,1,True,,,False,,False,new
+GHA,Ghana,1980,1981,before 1990,295,government,,Military faction (forces of Jerry John Rawlings) (0),Military faction (forces of Jerry John Rawlings),1.0,,,14,0,0,,1,False,,,False,,False,new
+MYS,Malaysia,1980,1981,before 1990,261,government,,CPM (0),,0.0,CPM,5.0,5,0,0,,1,False,,,False,,False,relapse
+KEN,Kenya,1981,1982,before 1990,348,government,,Military faction (forces of Hezekiah Ochuka) (0),Military faction (forces of Hezekiah Ochuka),1.0,,,18,0,0,,1,False,,,False,,False,new
+LBN,Lebanon,1981,1982,before 1990,260,government,,NSF (0),,0.0,NSF,5.0,5,0,0,,1,False,,,False,,False,relapse
+NIC,Nicaragua,1981,1982,before 1990,336,government,,Contras (0),Contras,1.0,,,2,0,0,,1,False,,,False,,False,new
+PER,Peru,1981,1982,before 1990,292,government,,Sendero Luminoso (0),Sendero Luminoso,1.0,,,16,0,0,,1,False,,,False,,False,new
+SOM,Somalia,1981,1982,before 1990,337,government,,SSDF (0),SSDF,1.0,,,21,0,0,,1,False,,,False,,False,new
+VEN,Venezuela,1981,1982,before 1990,277,government,,Bandera Roja (0),Bandera Roja,1.0,,,19,0,0,,1,False,,,False,,False,new
+GHA,Ghana,1982,1983,before 1990,295,government,,Military faction (forces of Ekow Dennis and Edward Adjei-Ampofo)  (0),Military faction (forces of Ekow Dennis and Edward Adjei-Ampofo) ,1.0,,,1,0,0,,1,False,,,False,,True,new
+SDN,Sudan,1982,1983,before 1990,309,government,,SPLM/A (0),SPLM/A,1.0,,,6,0,0,,2,False,,,False,,False,new
+CMR,Cameroon,1983,1984,before 1990,353,government,,Military faction (forces of Ibrahim Saleh) (0),Military faction (forces of Ibrahim Saleh),1.0,,,22,0,0,,1,False,,,False,,False,new
+LKA,Sri Lanka (Ceylon),1983,1984,before 1990,352,territory,Eelam,LTTE (0); 321 (0),LTTE; 321,1.0,,,12,0,0,,1,False,,,False,,False,new
+TUR,Turkey (Ottoman Empire),1983,1984,before 1990,354,territory,Kurdistan,PKK (0),PKK,1.0,,,37,0,0,,1,False,,,False,,False,new
+ESP,Spain,1984,1985,before 1990,342,territory,Basque,ETA (0),,0.0,ETA,2.0,2,0,0,,1,False,,,False,,False,relapse
+TCD,Chad,1985,1986,before 1990,288,government,,GUNT (0),,0.0,GUNT,1.0,1,0,0,,1,True,Government of Libya,,False,,True,restart
+SOM,Somalia,1985,1986,before 1990,337,government,,SNM (0),,0.0,SNM,1.0,1,0,0,,1,False,,,False,,True,restart
+TGO,Togo,1985,1986,before 1990,358,government,,MTD (0),MTD,1.0,,,25,0,0,,1,False,,,False,,False,new
+YMD,"Yemen, People's Republic of",1985,1986,before 1990,359,government,,YSP - AFI (0),YSP - AFI,1.0,,,18,0,0,,2,False,,,False,,False,new
+BFA,Burkina Faso (Upper Volta),1986,1987,before 1990,360,government,,Popular Front (0),Popular Front,1.0,,,26,0,0,,1,False,,,False,,False,new
+SUR,Surinam,1986,1987,before 1990,357,government,,SLA (0),SLA,1.0,,,11,0,0,,1,False,,,False,,False,new
+TCD,Chad,1988,1989,before 1990,288,government,,Islamic Legion (235); MOSANAT (50); Revolutionary Forces of 1 April (30),Islamic Legion; Revolutionary Forces of 1 April; MOSANAT,1.0,,,1,315,50,0.159,1,False,,,True,False,True,abroad
+COM,Comoros,1988,1989,before 1990,362,government,,Presidential guard (29),Presidential guard,1.0,,,13,29,29,1.0,1,False,,,True,True,False,new
+HTI,Haiti,1988,1989,before 1990,381,government,,Military faction (forces of Himmler Rebu and Guy Francois) (48),Military faction (forces of Himmler Rebu and Guy Francois),1.0,,,42,48,48,1.0,1,False,,,True,True,False,new
+LAO,Laos,1988,1989,before 1990,262,government,,LRM (30),LRM,1.0,,,15,30,30,1.0,1,False,,Government of Laos vs Government of Thailand,True,True,False,new
+LBN,Lebanon,1988,1989,before 1990,260,government,,Forces of Michel Aoun (458); Lebanese Forces (253),Forces of Michel Aoun; Lebanese Forces,1.0,,,2,711,711,1.0,1,True,,,True,False,False,new
+LBR,Liberia,1988,1989,before 1990,341,government,,NPFL (27),NPFL,1.0,,,8,27,27,1.0,1,False,,,True,True,False,new
+PAN,Panama,1988,1989,before 1990,367,government,,Military faction (forces of Moisés Giroldi) (77),Military faction (forces of Moisés Giroldi),1.0,,,42,77,77,1.0,1,False,,Government of Panama vs Government of United States of America,True,False,False,new
+PRY,Paraguay,1988,1989,before 1990,220,government,,Military faction (forces of Andres Rodriguez) (150),Military faction (forces of Andres Rodriguez),1.0,,,34,150,150,1.0,1,False,,,True,False,False,new
+ROU,Rumania,1988,1989,before 1990,370,government,,NSF (196); Military faction (forces of Nicolae Ceausescu) (53),NSF; Military faction (forces of Nicolae Ceausescu),1.0,,,42,249,249,1.0,1,False,,,True,False,False,new
+IDN,Indonesia,1989,1990,before 1990,366,territory,Aceh,GAM (72),GAM,1.0,,,1,72,72,1.0,1,False,,,True,False,True,new
+IRN,Iran (Persia),1989,1990,before 1990,205,territory,Kurdistan,KDPI (31),,0.0,KDPI,1.0,1,31,31,1.0,1,False,,,True,True,True,restart
+MLI,Mali,1989,1990,before 1990,372,territory,Azawad,MPA (457),MPA,1.0,,,29,457,457,1.0,1,False,,,True,False,False,new
+PAK,Pakistan,1989,1990,before 1990,404,government,,MQM (70),MQM,1.0,,,12,70,70,1.0,1,False,,Government of India vs Government of Pakistan,True,False,False,new
+PNG,Papua New Guinea,1989,1990,before 1990,369,territory,Bougainville,BRA (55),BRA,1.0,,,14,55,55,1.0,1,False,,,True,False,False,new
+RUS,Russia (Soviet Union),1989,1990,before 1990,376; 377,territory,Azerbaijan; Nagorno-Karabakh,APF (143); Republic of Armenia (49),Republic of Armenia; APF,1.0,,,39,192,192,1.0,1,False,,,True,False,False,new
+RWA,Rwanda,1989,1990,before 1990,374,government,,FPR (1126),FPR,1.0,,,27,1126,1126,1.0,2,True,,,True,False,False,new
+SEN,Senegal,1989,1990,before 1990,375,territory,Casamance,MFDC (58),MFDC,1.0,,,29,58,58,1.0,1,False,,,True,False,False,new
+TTO,Trinidad and Tobago,1989,1990,before 1990,378,government,,Jamaat al-Muslimeen (39),Jamaat al-Muslimeen,1.0,,,27,39,39,1.0,1,False,,,True,True,False,new
+DZA,Algeria,1990,1991,development,386,government,,Takfir wa'l Hijra (34),Takfir wa'l Hijra,1.0,,,28,34,34,1.0,1,False,,,True,True,False,new
+BDI,Burundi,1990,1991,development,287,government,,Palipehutu (272),Palipehutu,1.0,,,25,272,272,1.0,1,False,,,True,False,False,new
+DJI,Djibouti,1990,1991,development,379,government,,FRUD (60),FRUD,1.0,,,13,60,60,1.0,1,False,,,True,False,False,new
+HTI,Haiti,1990,1991,development,381,government,,Military faction (forces of Raoul Cédras) (160),Military faction (forces of Raoul Cédras),1.0,,,1,160,160,1.0,1,False,,,True,False,True,new
+NER,Niger,1990,1991,development,430,government,,FLAA (40),FLAA,1.0,,,30,40,40,1.0,1,False,,Government of Iraq vs Government of Kuwait,True,True,False,new
+SLE,Sierra Leone,1990,1991,development,382,government,,RUF (552),RUF,1.0,,,29,552,552,1.0,1,True,,Government of Iraq vs Government of Kuwait,True,False,False,new
+ESP,Spain,1990,1991,development,342,territory,Basque,ETA (45),,0.0,ETA,3.0,3,45,45,1.0,1,False,,Government of Iraq vs Government of Kuwait,True,True,False,relapse
+SRB,Yugoslavia,1990,1991,development,384; 385,territory,Croatia; Slovenia,Republic of Croatia (2933); Republic of Slovenia (64); Croatian irregulars (25),Republic of Slovenia; Republic of Croatia; Croatian irregulars,1.0,,,44,3022,3022,1.0,2,False,,,True,False,False,new
+MDA,Moldova,1991,1992,development,394,territory,Dniestr,PMR (585),PMR,1.0,,,0,585,585,1.0,1,False,,,True,False,False,new
+PNG,Papua New Guinea,1991,1992,development,369,territory,Bougainville,BRA (35),,0.0,BRA,1.0,1,35,33,0.943,1,False,,,True,True,True,restart
+SEN,Senegal,1991,1992,development,375,territory,Casamance,MFDC (78),,0.0,MFDC,1.0,1,78,76,0.974,1,False,,Government of Iraq vs Government of Kuwait,True,False,True,restart
+TJK,Tajikistan,1991,1992,development,395,government,,UTO (2936); PFT (419),PFT; UTO,1.0,,,0,3355,3355,1.0,2,True, Government of Uzbekistan,,True,False,False,new
+VEN,Venezuela,1991,1992,development,277,government,,Military faction (forces of Hugo Chávez) (144),Military faction (forces of Hugo Chávez),1.0,,,9,144,144,1.0,1,False,,,True,False,False,new
+COG,Congo,1992,1993,development,408,government,,Ninjas (53),Ninjas,1.0,,,32,53,53,1.0,1,False,,,True,False,False,new
+EGY,Egypt,1992,1993,development,391,government,,al-Gama'a al-Islamiyya (103),al-Gama'a al-Islamiyya,1.0,,,46,103,103,1.0,1,False,,,True,False,False,new
+IRN,Iran (Persia),1992,1993,development,205; 338,government; territory,Kurdistan,KDPI (110); MEK (76),,0.0,KDPI,2.0,1,186,153,0.823,1,False,,,True,False,True,relapse
+RUS,Russia (Soviet Union),1992,1993,development,399,government,,Parliamentary Forces (145),Parliamentary Forces,1.0,,,1,145,145,1.0,1,False,,,True,False,True,new
+BDI,Burundi,1993,1994,development,287,government,,CNDD (56),CNDD,1.0,,,1,56,56,1.0,1,False,,,True,False,True,new
+MLI,Mali,1993,1994,development,372,territory,Azawad,FIAA (106),FIAA,1.0,,,2,106,106,1.0,1,False,,,True,False,False,new
+MEX,Mexico,1993,1994,development,400,government,,EZLN (145),EZLN,1.0,,,47,145,145,1.0,1,False,,,True,False,False,new
+NER,Niger,1993,1994,development,373,territory,Air and Azawad,CRA (50),CRA,1.0,,,1,50,50,1.0,1,False,,,True,False,True,new
+PAK,Pakistan,1993,1994,development,404,government,,MQM (38),,0.0,MQM,3.0,3,38,38,1.0,1,False,,Government of India vs Government of Pakistan,True,True,False,relapse
+UGA,Uganda,1993,1994,development,314,government,,LRA (149); UPA (1),,0.0,LRA,2.0,1,150,150,1.0,1,False,,,True,False,True,relapse
+YEM,Yemen (Arab Republic of Yemen),1993,1994,development,402,territory,South Yemen,Democratic Republic of Yemen (1489),Democratic Republic of Yemen,1.0,,,11,1489,1489,1.0,2,False,,,True,False,False,new
+SEN,Senegal,1994,1995,development,375,territory,Casamance,MFDC (299),,0.0,MFDC,1.0,1,299,299,1.0,1,False,,,True,False,True,restart
+COD,"Congo, Democratic Republic of (Zaire)",1995,1996,development,283,government,,AFDL (1289),AFDL,1.0,,,17,1289,1289,1.0,2,True,Government of Rwanda,,True,False,False,new
+IRN,Iran (Persia),1995,1996,development,205,territory,Kurdistan,KDPI (27),,0.0,KDPI,2.0,2,27,23,0.852,1,False,,,True,True,False,relapse
+MEX,Mexico,1995,1996,development,400,government,,EPR (37); EZLN (6),EPR,0.86,EZLN,1.0,1,43,43,1.0,1,False,,,True,True,True,new
+NPL,Nepal,1995,1996,development,269,government,,CPN-M (44),CPN-M,1.0,,,33,44,44,1.0,1,False,,,True,True,False,new
+RWA,Rwanda,1995,1996,development,374,government,,ALiR (124),ALiR,1.0,,,1,124,124,1.0,1,False,,,True,False,True,new
+AZE,Azerbaijan,1996,1997,development,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (29),,0.0,Republic of Artsakh,2.0,1,29,29,1.0,1,True,Government of Armenia,,True,True,True,relapse
+TCD,Chad,1996,1997,development,288,government,,FARF (58); MDD (39),FARF,0.598,MDD,3.0,2,97,97,1.0,1,False,,,True,False,False,new
+COM,Comoros,1996,1997,development,407,territory,Anjouan,MPA/Republic of Anjouan (56),MPA/Republic of Anjouan,1.0,,,7,56,56,1.0,1,False,,,True,False,False,new
+COG,Congo,1996,1997,development,408,government,,Cobras (10000); Cocoyes (33),Cobras; Cocoyes,1.0,,,3,10033,10000,0.997,2,True," Government of Angola, Government of Chad",,True,False,False,new
+ERI,Eritrea,1996,1997,development,326,government,,EIJM - AS (31),EIJM - AS,1.0,,,3,31,31,1.0,1,False,,,True,True,False,new
+IDN,Indonesia,1996,1997,development,330,territory,East Timor,CNRT (56),,0.0,CNRT,4.0,4,56,56,1.0,1,False,,,True,False,False,relapse
+NER,Niger,1996,1997,development,430,government,,UFRA (62),UFRA,1.0,,,1,62,62,1.0,1,False,,,True,False,True,new
+SEN,Senegal,1996,1997,development,375,territory,Casamance,MFDC (319),,0.0,MFDC,1.0,1,319,319,1.0,1,False,,,True,False,True,restart
+ETH,Ethiopia,1997,1998,development,329; 413,territory,Ogaden; Oromiya,ONLF (25); OLF (25),,0.0,ONLF,1.0,1,50,50,1.0,1,False,,Government of Eritrea vs Government of Ethiopia,True,False,True,restart
+GNB,Guinea-Bissau,1997,1998,development,410,government,,"Military Junta for the Consolidation of Democracy, Peace and Justice (505)","Military Junta for the Consolidation of Democracy, Peace and Justice",1.0,,,23,505,505,1.0,1,True,,,True,False,False,new
+LSO,Lesotho,1997,1998,development,411,government,,Military faction (Lesotho) (78),Military faction (Lesotho),1.0,,,31,78,78,1.0,1,True,,,True,False,False,new
+GBR,United Kingdom,1997,1998,development,315,territory,Northern Ireland,RIRA (29),RIRA,1.0,,,6,29,29,1.0,1,False,,,True,True,False,new
+SRB,Yugoslavia,1997,1998,development,412,territory,Kosovo,UCK (1235),UCK,1.0,,,5,1235,1235,1.0,2,False,,,True,False,False,new
+DJI,Djibouti,1998,1999,development,379,government,,FRUD-C (25),FRUD-C,1.0,,,4,25,25,1.0,1,False,,,True,True,False,new
+ERI,Eritrea,1998,1999,development,326,government,,EIJM - AS (25),,0.0,EIJM - AS,1.0,1,25,25,1.0,1,False,,Government of Eritrea vs Government of Ethiopia,True,True,True,restart
+IRN,Iran (Persia),1998,1999,development,338,government,,MEK (28),,0.0,MEK,1.0,1,28,19,0.679,1,False,,,True,True,True,restart
+RUS,Russia (Soviet Union),1998,1999,development,401; 414,territory,Chechnya; Dagestan,Chechen Republic of Ichkeria (5769); Wahhabi movement of the Buinaksk district (85),Wahhabi movement of the Buinaksk district,0.015,Chechen Republic of Ichkeria,2.0,2,5854,5854,1.0,2,False,,,True,False,False,relapse
+UZB,Uzbekistan,1998,1999,development,415,government,,IMU (67),IMU,1.0,,,7,67,50,0.746,1,False,,,True,False,False,new
+GIN,Guinea,1999,2000,development,307,government,,RFDG (217),RFDG,1.0,,,41,217,217,1.0,1,False,,,True,False,False,new
+LBR,Liberia,1999,2000,development,341,government,,LURD (57),LURD,1.0,,,9,57,57,1.0,1,False,,,True,False,False,new
+SEN,Senegal,1999,2000,development,375,territory,Casamance,MFDC (47),,0.0,MFDC,1.0,1,47,47,1.0,1,False,,,True,True,True,restart
+TJK,Tajikistan,1999,2000,development,395,government,,Forces of Mullo Abdullo (46),Forces of Mullo Abdullo,1.0,,,1,46,46,1.0,1,False,,,True,True,True,new
+CAF,Central African Republic,2000,2001,development,416,government,,Military faction (forces of André Kolingba) (195),Military faction (forces of André Kolingba),1.0,,,40,195,195,1.0,1,True,,,True,False,False,new
+MKD,Macedonia (Former Yugoslav Republic of),2000,2001,development,417,government,,UCK (72),UCK,1.0,,,9,72,72,1.0,1,False,,,True,False,False,new
+SOM,Somalia,2000,2001,development,337,government,,SRRC (228),SRRC,1.0,,,4,228,228,1.0,1,False,,,True,False,False,new
+USA,United States of America,2000,2001,development,418,government,,al-Qaida (1583),al-Qaida,1.0,,,54,1583,233,0.147,2,True,,"Government of Afghanistan vs Government of United Kingdom, Government of United States of America",True,False,False,abroad
+COG,Congo,2001,2002,development,408,government,,Ntsiloulous (167),,0.0,Ntsiloulous,2.0,2,167,167,1.0,1,True,,,True,False,False,relapse
+CIV,Cote DIvoire,2001,2002,development,419,government,,MPCI (580); MPIGO (81); MJP (16),MJP; MPCI; MPIGO,1.0,,,41,677,677,1.0,1,False,,,True,False,False,new
+ERI,Eritrea,2002,2003,development,326,government,,EIJM - AS (57),,0.0,EIJM - AS,3.0,3,57,57,1.0,1,False,,,True,False,False,relapse
+SEN,Senegal,2002,2003,development,375,territory,Casamance,MFDC (39),,0.0,MFDC,2.0,2,39,39,1.0,1,False,,,True,True,False,relapse
+LKA,Sri Lanka (Ceylon),2002,2003,development,352,territory,Eelam,LTTE (29),,0.0,LTTE,1.0,1,29,29,1.0,1,False,,,True,True,True,restart
+THA,Thailand,2002,2003,development,423,territory,Patani,Patani insurgents (26),Patani insurgents,1.0,,,20,26,26,1.0,1,False,,,True,True,False,new
+GEO,Georgia,2003,2004,development,393,territory,South Ossetia,Republic of South Ossetia (27),,0.0,Republic of South Ossetia,11.0,10,27,27,1.0,1,False,,,True,True,False,relapse
+HTI,Haiti,2003,2004,development,381,government,,FLRN (146); OP Lavalas (61),FLRN; OP Lavalas,1.0,,,12,207,207,1.0,1,False,,,True,False,False,new
+IRQ,Iraq,2003,2004,development,259,government,,IS (2422); al-Mahdi Army (1258); Ansar al-Islam (414); SCIRI (5); RJF (5),Ansar al-Islam; IS; RJF; al-Mahdi Army,0.999,SCIRI,7.0,7,4104,4104,1.0,2,True,,"Government of Australia, Government of United Kingdom, Government of United States of America vs Government of Iraq",True,False,False,new
+NGA,Nigeria,2003,2004,development,424; 425,territory,Niger Delta; Northern Nigeria,Ahlul Sunnah Jamaa (84); NDPVF (67),Ahlul Sunnah Jamaa; NDPVF,1.0,,,33,151,151,1.0,1,False,,,True,False,False,new
+PAK,Pakistan,2003,2004,development,325,territory,Balochistan,BLA (43),BLA,1.0,,,7,43,43,1.0,1,False,,Government of India vs Government of Pakistan,True,True,False,new
+UZB,Uzbekistan,2003,2004,development,415,government,,JIG (37),JIG,1.0,,,3,37,37,1.0,1,False,,,True,True,False,new
+AZE,Azerbaijan,2004,2005,development,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (25),,0.0,Republic of Artsakh,6.0,6,25,24,0.96,1,True,Government of Armenia,,True,True,False,relapse
+BGD,Bangladesh,2004,2005,development,11350,government,,PBCP (32); PBCP-J (30),PBCP-J; PBCP,1.0,,,13,62,62,1.0,1,False,,,True,False,False,new
+TCD,Chad,2004,2005,development,288,government,,FUCD (100),FUCD,1.0,,,1,100,100,1.0,1,False,,,True,False,True,new
+COD,"Congo, Democratic Republic of (Zaire)",2004,2005,development,283,government,,RNL (34),RNL,1.0,,,3,34,34,1.0,1,False,,,True,True,False,new
+IRN,Iran (Persia),2004,2005,development,338,government,,PJAK (28); Jondullah (10),PJAK; Jondullah,1.0,,,3,38,29,0.763,1,False,,,True,True,False,new
+LKA,Sri Lanka (Ceylon),2004,2005,development,352,territory,Eelam,LTTE (88),,0.0,LTTE,1.0,1,88,88,1.0,1,False,,,True,False,True,restart
+CAF,Central African Republic,2005,2006,development,416,government,,Seleka (46),Seleka,1.0,,,3,46,46,1.0,1,True,,,True,True,False,new
+PAK,Pakistan,2005,2006,development,325,territory,Balochistan,Baloch Ittehad (157); BLA (43),Baloch Ittehad,0.785,BLA,1.0,1,200,200,1.0,1,False,,,True,False,True,new
+SOM,Somalia,2005,2006,development,337,government,,ARS/UIC (547),ARS/UIC,1.0,,,3,547,547,1.0,1,True,Government of Eritrea,,True,False,False,new
+AGO,Angola,2006,2007,development,387,territory,Cabinda,FLEC-FAC (25),,0.0,FLEC-FAC,2.0,2,25,25,1.0,1,False,,,True,True,False,relapse
+MLI,Mali,2006,2007,development,372,territory,Azawad,ATNMC (39),ATNMC,1.0,,,12,39,39,1.0,1,False,,,True,True,False,new
+NER,Niger,2006,2007,development,430,government,,MNJ (81),MNJ,1.0,,,9,81,81,1.0,1,False,,,True,False,False,new
+PER,Peru,2006,2007,development,292,government,,Sendero Luminoso (32),,0.0,Sendero Luminoso,7.0,7,32,32,1.0,1,False,,,True,True,False,relapse
+AZE,Azerbaijan,2007,2008,development,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (30),,0.0,Republic of Artsakh,2.0,2,30,30,1.0,1,True,Government of Armenia,,True,True,False,relapse
+BDI,Burundi,2007,2008,development,287,government,,Palipehutu-FNL (226),,0.0,Palipehutu-FNL,1.0,1,226,226,1.0,1,False,,,True,False,True,restart
 CHN,China,2007,2008,development,11349,territory,"East Turkestan
-",ETIM (36),ETIM,1.0,,,48,36,36,1.0,1,False,,,True,False,new
-GEO,Georgia,2007,2008,development,393,territory,South Ossetia,Republic of South Ossetia (621),,0.0,Republic of South Ossetia,3.0,3,621,621,1.0,1,True,Government of Russia (Soviet Union),,False,False,relapse
-YEM,Yemen (Arab Republic of Yemen),2007,2008,development,230,government,,Ansarallah (33),Ansarallah,1.0,,,13,33,33,1.0,1,False,,,True,False,new
-AGO,Angola,2008,2009,development,387,territory,Cabinda,FLEC-FAC (25),,0.0,FLEC-FAC,1.0,1,25,25,1.0,1,False,,,True,True,restart
-CAF,Central African Republic,2008,2009,development,416,government,,CPJP (28),CPJP,1.0,,,2,28,28,1.0,1,False,,,True,False,new
-NGA,Nigeria,2008,2009,development,297,government,,JAS (405),JAS,1.0,,,4,405,405,1.0,1,False,,,False,False,new
-RWA,Rwanda,2008,2009,development,374,government,,FDLR-FOCA (1807),,0.0,FDLR-FOCA,6.0,6,1807,0,0.0,2,True,,,False,False,abroad
-MRT,Mauritania,2009,2010,development,442,government,,AQIM (29),AQIM,1.0,,,31,29,1,0.034,1,True,,,True,False,abroad
-TJK,Tajikistan,2009,2010,development,395,government,,IMU (66); Forces of Mullo Abdullo (32),IMU,0.673,Forces of Mullo Abdullo,9.0,9,98,98,1.0,1,False,,,False,False,new
-COD,"Congo, Democratic Republic of (Zaire)",2010,2011,development,283,government,,CNPSC (82),CNPSC,1.0,,,2,82,82,1.0,1,False,,,False,False,new
-CIV,Cote DIvoire,2010,2011,development,419,government,,FDSI-CI (50); FRCI (48),FDSI-CI,0.51,FRCI,6.0,6,98,98,1.0,1,False,,,False,False,new
-LBY,Libya,2010,2011,development,11346,government,,NTC (3049); Forces of Muammar Gaddafi (713),NTC; Forces of Muammar Gaddafi,1.0,,,59,3762,3762,1.0,2,True,,,False,False,new
-NGA,Nigeria,2010,2011,development,297,government,,JAS (325),,0.0,JAS,1.0,1,325,325,1.0,1,False,,,False,True,restart
-SEN,Senegal,2010,2011,development,375,territory,Casamance,MFDC (25),,0.0,MFDC,7.0,7,25,25,1.0,1,False,,,True,False,relapse
-SYR,Syria,2010,2011,development,299,government,,Syrian insurgents (1203),Syrian insurgents,1.0,,,28,1203,1203,1.0,2,False,,,False,False,new
-AZE,Azerbaijan,2011,2012,validation,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (25),,0.0,Republic of Artsakh,3.0,3,25,16,0.64,1,True,Government of Armenia,,True,False,relapse
-MLI,Mali,2011,2012,validation,372; 11347,government; territory,Azawad,CMA (131); Ansar Dine (60); Military faction (Red Berets) (27),Ansar Dine; CMA; Military faction (Red Berets),1.0,,,2,218,218,1.0,1,False,,,False,False,new
-LBY,Libya,2012,2013,validation,11346,government,,ASL (31),ASL,1.0,,,1,31,31,1.0,1,False,,,True,True,new
-MYS,Malaysia,2012,2013,validation,11487,territory,Sabah,Sultanate of Sulu (70),Sultanate of Sulu,1.0,,,31,70,70,1.0,1,False,,,False,False,new
-MOZ,Mozambique,2012,2013,validation,332,government,,Renamo (42),,0.0,Renamo,20.0,20,42,42,1.0,1,False,,,True,False,relapse
-TUN,Tunisia,2012,2013,validation,343,government,,AQIM (29),AQIM,1.0,,,32,29,29,1.0,1,False,,,True,False,new
-UGA,Uganda,2012,2013,validation,314,government,,ADF (53); LRA (47),,0.0,ADF,1.0,1,100,0,0.0,1,True,,,False,True,abroad
-AZE,Azerbaijan,2013,2014,validation,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (46),,0.0,Republic of Artsakh,1.0,1,46,46,1.0,1,True,Government of Armenia,,True,True,restart
-BDI,Burundi,2013,2014,validation,287,government,,RED-TABARA (56); FNL-Ubugabo-Burihabwa (16),FNL-Ubugabo-Burihabwa; RED-TABARA,1.0,,,5,72,61,0.847,1,False,,,False,False,new
-EGY,Egypt,2013,2014,validation,391,government,,Ansar Bayt al-Maqdis (184),Ansar Bayt al-Maqdis,1.0,,,15,184,184,1.0,1,False,,,False,False,new
-ISR,Israel,2013,2014,validation,234,territory,Palestine,Hamas (2150); PIJ (228); Fatah (12); PFLP (11); PRC (7),,0.0,Hamas,1.0,1,2408,2408,1.0,2,False,,,False,True,restart
-LBN,Lebanon,2013,2014,validation,13675,territory,Islamic State,IS (126),IS,1.0,,,23,126,126,1.0,1,False,,,False,False,new
-UKR,Ukraine,2013,2014,validation,13219; 13246; 13247; 13306,government; territory,Donetsk; Lugansk; Novorossiya,DPR (2277); United Armed Forces of Novorossiya (1462); LPR (1072); Maidan (88),Maidan; LPR; DPR; United Armed Forces of Novorossiya,1.0,,,22,4899,4898,1.0,2,True,Government of Russia (Soviet Union),,False,False,new
-CMR,Cameroon,2014,2015,validation,353; 13638,government; territory,Islamic State,JAS (712); IS (283),JAS; IS,1.0,,,30,995,924,0.929,1,True,,,False,False,new
-TCD,Chad,2014,2015,validation,13640,territory,Islamic State,IS (272),IS,1.0,,,4,272,272,1.0,1,False,,,False,False,new
-KEN,Kenya,2014,2015,validation,13646,territory,Northeastern Province and Coast,Al-Shabaab (42),Al-Shabaab,1.0,,,32,42,41,0.976,1,False,,,True,False,new
-NER,Niger,2014,2015,validation,13639,territory,Islamic State,IS (171),IS,1.0,,,6,171,171,1.0,1,True,,,False,False,new
-TUR,Turkey (Ottoman Empire),2014,2015,validation,354; 13902,territory,Islamic State; Kurdistan,PKK (906); IS (26),IS,0.028,PKK,1.0,1,932,908,0.974,1,False,,,False,True,restart
-AGO,Angola,2015,2016,validation,387,territory,Cabinda,FLEC-FAC-TN (25),FLEC-FAC-TN,1.0,,,6,25,25,1.0,1,False,,,True,False,new
-BGD,Bangladesh,2015,2016,validation,13674,territory,Islamic State,IS (41),IS,1.0,,,9,41,41,1.0,1,False,,,True,False,new
-COG,Congo,2015,2016,validation,408,government,,Ntsiloulous (73),,0.0,Ntsiloulous,13.0,13,73,73,1.0,1,False,,,False,False,relapse
-COD,"Congo, Democratic Republic of (Zaire)",2015,2016,validation,283,government,,Kamuina Nsapu (477); RNL (29); APCLS (21),Kamuina Nsapu,0.905,RNL,10.0,1,527,527,1.0,1,False,,,False,True,new
-IRN,Iran (Persia),2015,2016,validation,205,territory,Kurdistan,KDPI (30),,0.0,KDPI,19.0,4,30,22,0.733,1,False,,,True,False,relapse
-JOR,Jordan,2015,2016,validation,13886,territory,Islamic State,IS (34),IS,1.0,,,69,34,34,1.0,1,False,,,True,False,new
-MOZ,Mozambique,2015,2016,validation,332,government,,Renamo (55),,0.0,Renamo,1.0,1,55,55,1.0,1,False,,,False,True,restart
-RWA,Rwanda,2015,2016,validation,374,government,,FDLR-FOCA (136),,0.0,FDLR-FOCA,3.0,3,136,0,0.0,1,True,,,False,False,abroad
-CAF,Central African Republic,2016,2017,validation,416,government,,anti-Balaka (35); UPC (2),UPC,0.054,anti-Balaka,2.0,1,37,37,1.0,1,True,,,True,True,relapse
-TCD,Chad,2016,2017,validation,13640,territory,Islamic State,IS (57),,0.0,IS,1.0,1,57,57,1.0,1,False,,,False,True,restart
-LBN,Lebanon,2016,2017,validation,13675,territory,Islamic State,IS (70),,0.0,IS,1.0,1,70,70,1.0,1,False,,,False,True,restart
-BFA,Burkina Faso (Upper Volta),2017,2018,test,360,government,,JNIM (79),JNIM,1.0,,,30,79,79,1.0,1,True,,,False,False,new
-IDN,Indonesia,2017,2018,test,291,territory,West Papua,OPM (28),,0.0,OPM,33.0,12,28,28,1.0,1,False,,,True,False,relapse
-ISR,Israel,2017,2018,test,234,territory,Palestine,Hamas (53); PIJ (6); PRC (3); PFLP (2); Fatah (1); Palestinian Mujahideen Movement (1),Palestinian Mujahideen Movement,0.015,Hamas,3.0,3,66,66,1.0,1,False,,Government of Iran vs Government of Israel,False,False,relapse
-MOZ,Mozambique,2017,2018,test,332,government,,ASWJ (51),ASWJ,1.0,,,1,51,51,1.0,1,False,,,False,True,new
-TJK,Tajikistan,2017,2018,test,16292,territory,Islamic State,IS (52),IS,1.0,,,6,52,52,1.0,1,False,,,False,False,new
-AGO,Angola,2018,2019,test,387,territory,Cabinda,FLEC-FAC-TN (25); FLEC-FAC (0),,0.0,FLEC-FAC-TN,1.0,1,25,25,1.0,1,False,,,True,True,restart
-BDI,Burundi,2018,2019,test,287,government,,RED-TABARA (61),,0.0,RED-TABARA,3.0,3,61,16,0.262,1,True,,,False,False,abroad
-ETH,Ethiopia,2018,2019,test,413; 14935,territory,Amhara; Oromiya,OLA (40); Military faction (forces of Asaminew Tsige) (27); OLF (0),Military faction (forces of Asaminew Tsige); OLA,1.0,,,2,67,67,1.0,1,False,,,False,False,new
-RWA,Rwanda,2018,2019,test,374,government,,RMDC (131); FDLR-FOCA (60); FDLR-RUD (35),FDLR-RUD; RMDC,0.735,FDLR-FOCA,2.0,2,226,19,0.084,1,True,,,False,False,abroad
-USA,United States of America,2018,2019,test,418,government,,al-Qaida (37),,0.0,al-Qaida,1.0,1,37,0,0.0,1,True,,,True,True,abroad
-DZA,Algeria,2019,2020,test,386,government,,AQIM (26),,0.0,AQIM,1.0,1,26,26,1.0,1,False,,,True,True,restart
-AZE,Azerbaijan,2019,2020,test,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (7538),,0.0,Republic of Artsakh,2.0,2,7538,7528,0.999,2,True,Government of Armenia,,False,False,relapse
-SDN,Sudan,2019,2020,test,309,government,,SLM/A (45); SPLM/A-North (3),,0.0,SLM/A,1.0,1,48,48,1.0,1,False,,,True,True,restart
-TZA,Tanzania/Tanganyika,2019,2020,test,15183,territory,Islamic State,IS (25),IS,1.0,,,58,25,25,1.0,1,False,,,True,False,new
-ISR,Israel,2020,2021,test,234,territory,Palestine,Hamas (233); PIJ (36); PFLP (2); PRC (2),,0.0,Hamas,2.0,1,273,273,1.0,1,False,,Government of Iran vs Government of Israel,False,True,relapse
-AGO,Angola,2021,2022,test,387,territory,Cabinda,FLEC-FAC-TN (25); FLEC-FAC (0),,0.0,FLEC-FAC-TN,1.0,1,25,20,0.8,1,False,,,True,True,restart
-BEN,Benin,2021,2022,test,15256,government,,JNIM (30),JNIM,1.0,,,61,30,30,1.0,1,False,,,True,False,new
-RWA,Rwanda,2021,2022,test,374,government,,FDLR-FOCA (25); RMDC (12); FDLR-RUD (9),,0.0,FDLR-FOCA,1.0,1,46,2,0.043,1,False,,,True,True,abroad
-TGO,Togo,2021,2022,test,358,government,,JNIM (34),JNIM,1.0,,,35,34,34,1.0,1,False,,,True,False,new
-UGA,Uganda,2021,2022,test,15438,territory,Islamic State,IS (25),IS,1.0,,,4,25,25,1.0,1,False,,,True,False,new
-IRN,Iran (Persia),2022,2023,test,338,government,,Jaish al-Adl (34); PJAK (2),,0.0,Jaish al-Adl,3.0,1,36,36,1.0,1,False,,Government of Iran vs Government of Israel,True,True,relapse
-RUS,Russia (Soviet Union),2022,2023,test,399,government,,LSR (43); RDK (27); Wagner (27),RDK; LSR; Wagner,1.0,,,2,97,97,1.0,1,False,,Government of Russia (Soviet Union) vs Government of Ukraine,False,False,new
-AGO,Angola,2023,2024,test,387,territory,Cabinda,FLEC-FAC-TN (25),,0.0,FLEC-FAC-TN,1.0,1,25,25,1.0,1,False,,,True,True,restart
-HTI,Haiti,2023,2024,test,381,government,,Viv Ansanm (217),Viv Ansanm,1.0,,,19,217,217,1.0,1,True,,,False,False,new
-SSD,South Sudan,2024,2025,test,11345,government,,SPLM/A - IO (282),,0.0,SPLM/A - IO,6.0,3,282,282,1.0,1,False,,,False,False,relapse
+",ETIM (36),ETIM,1.0,,,48,36,36,1.0,1,False,,,True,True,False,new
+GEO,Georgia,2007,2008,development,393,territory,South Ossetia,Republic of South Ossetia (621),,0.0,Republic of South Ossetia,3.0,3,621,621,1.0,1,True,Government of Russia (Soviet Union),,True,False,False,relapse
+YEM,Yemen (Arab Republic of Yemen),2007,2008,development,230,government,,Ansarallah (33),Ansarallah,1.0,,,13,33,33,1.0,1,False,,,True,True,False,new
+AGO,Angola,2008,2009,development,387,territory,Cabinda,FLEC-FAC (25),,0.0,FLEC-FAC,1.0,1,25,25,1.0,1,False,,,True,True,True,restart
+CAF,Central African Republic,2008,2009,development,416,government,,CPJP (28),CPJP,1.0,,,2,28,28,1.0,1,False,,,True,True,False,new
+NGA,Nigeria,2008,2009,development,297,government,,JAS (405),JAS,1.0,,,4,405,405,1.0,1,False,,,True,False,False,new
+RWA,Rwanda,2008,2009,development,374,government,,FDLR-FOCA (1807),,0.0,FDLR-FOCA,6.0,6,1807,0,0.0,2,True,,,True,False,False,abroad
+MRT,Mauritania,2009,2010,development,442,government,,AQIM (29),AQIM,1.0,,,31,29,1,0.034,1,True,,,True,True,False,abroad
+TJK,Tajikistan,2009,2010,development,395,government,,IMU (66); Forces of Mullo Abdullo (32),IMU,0.673,Forces of Mullo Abdullo,9.0,9,98,98,1.0,1,False,,,True,False,False,new
+COD,"Congo, Democratic Republic of (Zaire)",2010,2011,development,283,government,,CNPSC (82),CNPSC,1.0,,,2,82,82,1.0,1,False,,,True,False,False,new
+CIV,Cote DIvoire,2010,2011,development,419,government,,FDSI-CI (50); FRCI (48),FDSI-CI,0.51,FRCI,6.0,6,98,98,1.0,1,False,,,True,False,False,new
+LBY,Libya,2010,2011,development,11346,government,,NTC (3049); Forces of Muammar Gaddafi (713),NTC; Forces of Muammar Gaddafi,1.0,,,59,3762,3762,1.0,2,True,,,True,False,False,new
+NGA,Nigeria,2010,2011,development,297,government,,JAS (325),,0.0,JAS,1.0,1,325,325,1.0,1,False,,,True,False,True,restart
+SEN,Senegal,2010,2011,development,375,territory,Casamance,MFDC (25),,0.0,MFDC,7.0,7,25,25,1.0,1,False,,,True,True,False,relapse
+SYR,Syria,2010,2011,development,299,government,,Syrian insurgents (1203),Syrian insurgents,1.0,,,28,1203,1203,1.0,2,False,,,True,False,False,new
+AZE,Azerbaijan,2011,2012,validation,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (25),,0.0,Republic of Artsakh,3.0,3,25,16,0.64,1,True,Government of Armenia,,True,True,False,relapse
+MLI,Mali,2011,2012,validation,372; 11347,government; territory,Azawad,CMA (131); Ansar Dine (60); Military faction (Red Berets) (27),Ansar Dine; CMA; Military faction (Red Berets),1.0,,,2,218,218,1.0,1,False,,,True,False,False,new
+LBY,Libya,2012,2013,validation,11346,government,,ASL (31),ASL,1.0,,,1,31,31,1.0,1,False,,,True,True,True,new
+MYS,Malaysia,2012,2013,validation,11487,territory,Sabah,Sultanate of Sulu (70),Sultanate of Sulu,1.0,,,31,70,70,1.0,1,False,,,True,False,False,new
+MOZ,Mozambique,2012,2013,validation,332,government,,Renamo (42),,0.0,Renamo,20.0,20,42,42,1.0,1,False,,,True,True,False,relapse
+TUN,Tunisia,2012,2013,validation,343,government,,AQIM (29),AQIM,1.0,,,32,29,29,1.0,1,False,,,True,True,False,new
+UGA,Uganda,2012,2013,validation,314,government,,ADF (53); LRA (47),,0.0,ADF,1.0,1,100,0,0.0,1,True,,,True,False,True,abroad
+AZE,Azerbaijan,2013,2014,validation,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (46),,0.0,Republic of Artsakh,1.0,1,46,46,1.0,1,True,Government of Armenia,,True,True,True,restart
+BDI,Burundi,2013,2014,validation,287,government,,RED-TABARA (56); FNL-Ubugabo-Burihabwa (16),FNL-Ubugabo-Burihabwa; RED-TABARA,1.0,,,5,72,61,0.847,1,False,,,True,False,False,new
+EGY,Egypt,2013,2014,validation,391,government,,Ansar Bayt al-Maqdis (184),Ansar Bayt al-Maqdis,1.0,,,15,184,184,1.0,1,False,,,True,False,False,new
+ISR,Israel,2013,2014,validation,234,territory,Palestine,Hamas (2150); PIJ (228); Fatah (12); PFLP (11); PRC (7),,0.0,Hamas,1.0,1,2408,2408,1.0,2,False,,,True,False,True,restart
+LBN,Lebanon,2013,2014,validation,13675,territory,Islamic State,IS (126),IS,1.0,,,23,126,126,1.0,1,False,,,True,False,False,new
+UKR,Ukraine,2013,2014,validation,13219; 13246; 13247; 13306,government; territory,Donetsk; Lugansk; Novorossiya,DPR (2277); United Armed Forces of Novorossiya (1462); LPR (1072); Maidan (88),Maidan; LPR; DPR; United Armed Forces of Novorossiya,1.0,,,22,4899,4898,1.0,2,True,Government of Russia (Soviet Union),,True,False,False,new
+CMR,Cameroon,2014,2015,validation,353; 13638,government; territory,Islamic State,JAS (712); IS (283),JAS; IS,1.0,,,30,995,924,0.929,1,True,,,True,False,False,new
+TCD,Chad,2014,2015,validation,13640,territory,Islamic State,IS (272),IS,1.0,,,4,272,272,1.0,1,False,,,True,False,False,new
+KEN,Kenya,2014,2015,validation,13646,territory,Northeastern Province and Coast,Al-Shabaab (42),Al-Shabaab,1.0,,,32,42,41,0.976,1,False,,,True,True,False,new
+NER,Niger,2014,2015,validation,13639,territory,Islamic State,IS (171),IS,1.0,,,6,171,171,1.0,1,True,,,True,False,False,new
+TUR,Turkey (Ottoman Empire),2014,2015,validation,354; 13902,territory,Islamic State; Kurdistan,PKK (906); IS (26),IS,0.028,PKK,1.0,1,932,908,0.974,1,False,,,True,False,True,restart
+AGO,Angola,2015,2016,validation,387,territory,Cabinda,FLEC-FAC-TN (25),FLEC-FAC-TN,1.0,,,6,25,25,1.0,1,False,,,True,True,False,new
+BGD,Bangladesh,2015,2016,validation,13674,territory,Islamic State,IS (41),IS,1.0,,,9,41,41,1.0,1,False,,,True,True,False,new
+COG,Congo,2015,2016,validation,408,government,,Ntsiloulous (73),,0.0,Ntsiloulous,13.0,13,73,73,1.0,1,False,,,True,False,False,relapse
+COD,"Congo, Democratic Republic of (Zaire)",2015,2016,validation,283,government,,Kamuina Nsapu (477); RNL (29); APCLS (21),Kamuina Nsapu,0.905,RNL,10.0,1,527,527,1.0,1,False,,,True,False,True,new
+IRN,Iran (Persia),2015,2016,validation,205,territory,Kurdistan,KDPI (30),,0.0,KDPI,19.0,4,30,22,0.733,1,False,,,True,True,False,relapse
+JOR,Jordan,2015,2016,validation,13886,territory,Islamic State,IS (34),IS,1.0,,,69,34,34,1.0,1,False,,,True,True,False,new
+MOZ,Mozambique,2015,2016,validation,332,government,,Renamo (55),,0.0,Renamo,1.0,1,55,55,1.0,1,False,,,True,False,True,restart
+RWA,Rwanda,2015,2016,validation,374,government,,FDLR-FOCA (136),,0.0,FDLR-FOCA,3.0,3,136,0,0.0,1,True,,,True,False,False,abroad
+CAF,Central African Republic,2016,2017,validation,416,government,,anti-Balaka (35); UPC (2),UPC,0.054,anti-Balaka,2.0,1,37,37,1.0,1,True,,,True,True,True,relapse
+TCD,Chad,2016,2017,validation,13640,territory,Islamic State,IS (57),,0.0,IS,1.0,1,57,57,1.0,1,False,,,True,False,True,restart
+LBN,Lebanon,2016,2017,validation,13675,territory,Islamic State,IS (70),,0.0,IS,1.0,1,70,70,1.0,1,False,,,True,False,True,restart
+BFA,Burkina Faso (Upper Volta),2017,2018,test,360,government,,JNIM (79),JNIM,1.0,,,30,79,79,1.0,1,True,,,True,False,False,new
+IDN,Indonesia,2017,2018,test,291,territory,West Papua,OPM (28),,0.0,OPM,33.0,12,28,28,1.0,1,False,,,True,True,False,relapse
+ISR,Israel,2017,2018,test,234,territory,Palestine,Hamas (53); PIJ (6); PRC (3); PFLP (2); Fatah (1); Palestinian Mujahideen Movement (1),Palestinian Mujahideen Movement,0.015,Hamas,3.0,3,66,66,1.0,1,False,,Government of Iran vs Government of Israel,True,False,False,relapse
+MOZ,Mozambique,2017,2018,test,332,government,,ASWJ (51),ASWJ,1.0,,,1,51,51,1.0,1,False,,,True,False,True,new
+TJK,Tajikistan,2017,2018,test,16292,territory,Islamic State,IS (52),IS,1.0,,,6,52,52,1.0,1,False,,,True,False,False,new
+AGO,Angola,2018,2019,test,387,territory,Cabinda,FLEC-FAC-TN (25); FLEC-FAC (0),,0.0,FLEC-FAC-TN,1.0,1,25,25,1.0,1,False,,,True,True,True,restart
+BDI,Burundi,2018,2019,test,287,government,,RED-TABARA (61),,0.0,RED-TABARA,3.0,3,61,16,0.262,1,True,,,True,False,False,abroad
+ETH,Ethiopia,2018,2019,test,413; 14935,territory,Amhara; Oromiya,OLA (40); Military faction (forces of Asaminew Tsige) (27); OLF (0),Military faction (forces of Asaminew Tsige); OLA,1.0,,,2,67,67,1.0,1,False,,,True,False,False,new
+RWA,Rwanda,2018,2019,test,374,government,,RMDC (131); FDLR-FOCA (60); FDLR-RUD (35),FDLR-RUD; RMDC,0.735,FDLR-FOCA,2.0,2,226,19,0.084,1,True,,,True,False,False,abroad
+USA,United States of America,2018,2019,test,418,government,,al-Qaida (37),,0.0,al-Qaida,1.0,1,37,0,0.0,1,True,,,True,True,True,abroad
+DZA,Algeria,2019,2020,test,386,government,,AQIM (26),,0.0,AQIM,1.0,1,26,26,1.0,1,False,,,True,True,True,restart
+AZE,Azerbaijan,2019,2020,test,388,territory,Artsakh (Nagorno-Karabakh),Republic of Artsakh (7538),,0.0,Republic of Artsakh,2.0,2,7538,7528,0.999,2,True,Government of Armenia,,True,False,False,relapse
+SDN,Sudan,2019,2020,test,309,government,,SLM/A (45); SPLM/A-North (3),,0.0,SLM/A,1.0,1,48,48,1.0,1,False,,,True,True,True,restart
+TZA,Tanzania/Tanganyika,2019,2020,test,15183,territory,Islamic State,IS (25),IS,1.0,,,58,25,25,1.0,1,False,,,True,True,False,new
+ISR,Israel,2020,2021,test,234,territory,Palestine,Hamas (233); PIJ (36); PFLP (2); PRC (2),,0.0,Hamas,2.0,1,273,273,1.0,1,False,,Government of Iran vs Government of Israel,True,False,True,relapse
+AGO,Angola,2021,2022,test,387,territory,Cabinda,FLEC-FAC-TN (25); FLEC-FAC (0),,0.0,FLEC-FAC-TN,1.0,1,25,20,0.8,1,False,,,True,True,True,restart
+BEN,Benin,2021,2022,test,15256,government,,JNIM (30),JNIM,1.0,,,61,30,30,1.0,1,False,,,True,True,False,new
+RWA,Rwanda,2021,2022,test,374,government,,FDLR-FOCA (25); RMDC (12); FDLR-RUD (9),,0.0,FDLR-FOCA,1.0,1,46,2,0.043,1,False,,,True,True,True,abroad
+TGO,Togo,2021,2022,test,358,government,,JNIM (34),JNIM,1.0,,,35,34,34,1.0,1,False,,,True,True,False,new
+UGA,Uganda,2021,2022,test,15438,territory,Islamic State,IS (25),IS,1.0,,,4,25,25,1.0,1,False,,,True,True,False,new
+IRN,Iran (Persia),2022,2023,test,338,government,,Jaish al-Adl (34); PJAK (2),,0.0,Jaish al-Adl,3.0,1,36,36,1.0,1,False,,Government of Iran vs Government of Israel,True,True,True,relapse
+RUS,Russia (Soviet Union),2022,2023,test,399,government,,LSR (43); RDK (27); Wagner (27),RDK; LSR; Wagner,1.0,,,2,97,97,1.0,1,False,,Government of Russia (Soviet Union) vs Government of Ukraine,True,False,False,new
+AGO,Angola,2023,2024,test,387,territory,Cabinda,FLEC-FAC-TN (25),,0.0,FLEC-FAC-TN,1.0,1,25,25,1.0,1,False,,,True,True,True,restart
+HTI,Haiti,2023,2024,test,381,government,,Viv Ansanm (217),Viv Ansanm,1.0,,,19,217,217,1.0,1,True,,,True,False,False,new
+SSD,South Sudan,2024,2025,test,11345,government,,SPLM/A - IO (282),,0.0,SPLM/A - IO,6.0,3,282,282,1.0,1,False,,,True,False,False,relapse

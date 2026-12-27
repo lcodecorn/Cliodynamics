@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sf import load_df
+from warehouse import load_df  # Snowflake or local DuckDB, chosen by WAREHOUSE (see warehouse.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "16"  # the version you downloaded
@@ -23,7 +23,7 @@ FEATURE_COLS = [
 
 # Only the needed columns: the full file has ~4,000.
 df = pd.read_csv(SRC, usecols=ID_COLS + FEATURE_COLS, dtype=str)
-df = df[df["year"].astype(int) >= 1989]  # 1989 kept for later lags
+df = df[df["year"].astype(int) >= 1945]  # panel from 1946; 1945 kept for lags
 
 print(f"Rows: {len(df):,}  |  units: {df['country_text_id'].nunique()}  |  "
       f"years {df['year'].min()} to {df['year'].max()}")

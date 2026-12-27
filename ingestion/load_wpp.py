@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sf import load_df
+from warehouse import load_df  # Snowflake or local DuckDB, chosen by WAREHOUSE (see warehouse.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 WPP_DIR = ROOT / "data" / "raw" / "wpp"
@@ -13,8 +13,8 @@ IND_FILE = WPP_DIR / "WPP2024_Demographic_Indicators_Medium.csv.gz"
 
 
 def countries_only(df: pd.DataFrame) -> pd.DataFrame:
-    """Keep countries/areas (drop regions and income groups), years 1989-2025."""
-    keep = (df["LocTypeName"] == "Country/Area") & df["ISO3_code"].notna() & df["Time"].between(1989, 2025)
+    """Keep countries/areas (drop regions and income groups), years 1945-2025 (WPP starts in 1950)."""
+    keep = (df["LocTypeName"] == "Country/Area") & df["ISO3_code"].notna() & df["Time"].between(1945, 2025)
     return df[keep].drop(columns="LocTypeName")
 
 

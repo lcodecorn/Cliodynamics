@@ -18,6 +18,19 @@ seed-paths: ["seeds"]
 macro-paths: ["macros"]
 snapshot-paths: ["snapshots"]
 
+# The defaults build the original panel (1990-2025, as on Snowflake). Optional extensions (docs/warehouse_migration.md):
+# - panel_start_year: 1946 extends the panel back to 1946 (the seed lists every state since 1946);
+# - cliodynamic_exact_ties: true makes the cliodynamic indices' ties exact on every engine (macros/tie_safe.sql).
+# The pre-1990 test uses both, in its own DuckDB file:  dbt build --profiles-dir profiles --target duckdb_1946
+#     --vars '{panel_start_year: 1946, cliodynamic_exact_ties: true}'
+vars:
+  panel_start_year: 1990
+  cliodynamic_exact_ties: false
+
+# On DuckDB, recreate the Snowflake functions the models use (macros/cross_database.sql); no-op on Snowflake
+on-run-start:
+  - "{{ duckdb_compat() }}"
+
 clean-targets:         # directories to be removed by `dbt clean`
   - "target"
   - "dbt_packages"

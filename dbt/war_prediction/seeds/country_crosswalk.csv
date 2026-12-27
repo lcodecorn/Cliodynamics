@@ -38,6 +38,7 @@ gwcode,iso3,country_name,gw_abbr,start_date,end_date,first_year,last_year,un_m49
 230,ESP,Spain,SPN,1816-01-01,2017-12-31,1816,9999,724,Southern Europe
 235,PRT,Portugal,POR,1816-01-01,2017-12-31,1816,9999,620,Southern Europe
 260,DEU,German Federal Republic,GFR,1949-09-21,2017-12-31,1949,9999,276,Western Europe
+265,DDR,German Democratic Republic,GDR,1949-10-05,1990-10-02,1949,1989,278,Eastern Europe
 290,POL,Poland,POL,1918-11-11,2017-12-31,1918,9999,616,Eastern Europe
 305,AUT,Austria,AUS,1918-11-14,2017-12-31,1918,9999,40,Western Europe
 310,HUN,Hungary,HUN,1918-11-03,2017-12-31,1918,9999,348,Eastern Europe
@@ -100,6 +101,7 @@ gwcode,iso3,country_name,gw_abbr,start_date,end_date,first_year,last_year,un_m49
 500,UGA,Uganda,UGA,1962-10-09,2017-12-31,1962,9999,800,Eastern Africa
 501,KEN,Kenya,KEN,1963-12-12,2017-12-31,1963,9999,404,Eastern Africa
 510,TZA,Tanzania/Tanganyika,TAZ,1961-12-09,2017-12-31,1961,9999,834,Eastern Africa
+511,ZZB,Zanzibar,ZAN,1963-12-19,1964-04-26,1963,1963,,Eastern Africa
 516,BDI,Burundi,BUI,1962-07-01,2017-12-31,1962,9999,108,Eastern Africa
 517,RWA,Rwanda,RWA,1962-01-07,2017-12-31,1962,9999,646,Eastern Africa
 520,SOM,Somalia,SOM,1960-07-01,2017-12-31,1960,9999,706,Eastern Africa
@@ -135,6 +137,7 @@ gwcode,iso3,country_name,gw_abbr,start_date,end_date,first_year,last_year,un_m49
 666,ISR,Israel,ISR,1948-05-14,2017-12-31,1948,9999,376,Western Asia
 670,SAU,Saudi Arabia,SAU,1932-09-23,2017-12-31,1932,9999,682,Western Asia
 678,YEM,Yemen (Arab Republic of Yemen),YEM,1918-10-30,2017-12-31,1918,9999,887,Western Asia
+680,YMD,"Yemen, People's Republic of",YPR,1967-11-30,1990-05-21,1967,1989,720,Western Asia
 690,KWT,Kuwait,KUW,1961-06-19,2017-12-31,1961,9999,414,Western Asia
 692,BHR,Bahrain,BAH,1971-08-15,2017-12-31,1971,9999,48,Western Asia
 694,QAT,Qatar,QAT,1971-09-03,2017-12-31,1971,9999,634,Western Asia
@@ -147,6 +150,7 @@ gwcode,iso3,country_name,gw_abbr,start_date,end_date,first_year,last_year,un_m49
 704,UZB,Uzbekistan,UZB,1991-08-31,2017-12-31,1991,9999,860,Central Asia
 705,KAZ,Kazakhstan,KZK,1991-12-16,2017-12-31,1991,9999,398,Central Asia
 710,CHN,China,CHN,1816-01-01,2017-12-31,1816,9999,156,Eastern Asia
+711,XTB,Tibet,TBT,1913-01-01,1950-10-01,1913,1949,,Eastern Asia
 712,MNG,Mongolia,MON,1921-03-13,2017-12-31,1921,9999,496,Eastern Asia
 713,TWN,Taiwan,TAW,1949-12-08,2017-12-31,1949,9999,,Eastern Asia
 731,PRK,"Korea, People's Republic of",PRK,1948-09-09,2017-12-31,1948,9999,408,Eastern Asia
@@ -164,6 +168,7 @@ gwcode,iso3,country_name,gw_abbr,start_date,end_date,first_year,last_year,un_m49
 811,KHM,Cambodia (Kampuchea),CAM,1953-11-09,2017-12-31,1953,9999,116,South-eastern Asia
 812,LAO,Laos,LAO,1954-05-01,2017-12-31,1954,9999,418,South-eastern Asia
 816,VNM,"Vietnam, Democratic Republic of",DRV,1954-05-01,2017-12-31,1954,9999,704,South-eastern Asia
+817,VDR,"Vietnam, Republic of",RVN,1954-05-01,1975-04-30,1954,1974,,South-eastern Asia
 820,MYS,Malaysia,MAL,1957-08-31,2017-12-31,1957,9999,458,South-eastern Asia
 830,SGP,Singapore,SIN,1965-08-09,2017-12-31,1965,9999,702,South-eastern Asia
 835,BRN,Brunei,BRU,1984-01-01,2017-12-31,1984,9999,96,South-eastern Asia

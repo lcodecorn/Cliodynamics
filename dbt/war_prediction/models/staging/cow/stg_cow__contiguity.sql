@@ -5,7 +5,7 @@ with source as (
         year::int      as year,
         conttype::int  as contiguity_type
     from {{ source('cow', 'raw_cow_contiguity') }}
-    where year::int >= 1989
+    where year::int >= {{ var('panel_start_year') - 1 }}
 ),
 
 mapped as (

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sf import load_df
+from warehouse import load_df  # Snowflake or local DuckDB, chosen by WAREHOUSE (see warehouse.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 WDI_DIR = ROOT / "data" / "raw" / "wdi"
@@ -34,7 +34,7 @@ country_codes = set(countries.loc[countries["Region"].notna(), "Country Code"])
 wide = pd.read_csv(WDI_DIR / "WDICSV.csv", encoding="utf-8-sig")
 wide = wide[wide["Indicator Code"].isin(INDICATORS) & wide["Country Code"].isin(country_codes)]
 
-year_cols = [c for c in wide.columns if c.isdigit() and int(c) >= 1989]  # 1989 kept for later lags
+year_cols = [c for c in wide.columns if c.isdigit() and int(c) >= 1945]  # panel from 1946 (WDI starts in 1960)
 df = (
     wide.melt(id_vars=["Country Code", "Indicator Code"], value_vars=year_cols,
               var_name="year", value_name="value")

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sf import load_df
+from warehouse import load_df  # Snowflake or local DuckDB, chosen by WAREHOUSE (see warehouse.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 EDITION = "apr2025"  # the WEO edition you downloaded
@@ -25,7 +25,7 @@ df = pd.read_csv(SRC, sep="\t", encoding="utf-16-le", dtype=str)
 df = df[df["ISO"].notna()]
 df = df[df["WEO Subject Code"].isin(SUBJECTS)]
 
-year_cols = [c for c in df.columns if c.isdigit() and 1989 <= int(c) <= 2025]  # panel years only
+year_cols = [c for c in df.columns if c.isdigit() and 1945 <= int(c) <= 2025]  # panel years only (WEO starts in 1980)
 long = (
     df.melt(id_vars=["ISO", "WEO Subject Code", "Units", "Scale", "Estimates Start After"],
             value_vars=year_cols, var_name="year", value_name="value")

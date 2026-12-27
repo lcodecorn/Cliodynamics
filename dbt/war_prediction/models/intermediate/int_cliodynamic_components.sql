@@ -50,8 +50,9 @@ tertiary as (
     select
         gwcode,
         year,
-        cume_dist() over (partition by year order by wdi_tertiary_enrollment)
-          - cume_dist() over (partition by year order by wdi_gdp_pc_const_usd) as tertiary_excess
+        -- tie_safe: optional exact ties (var cliodynamic_exact_ties, macros/tie_safe.sql)
+        {{ tie_safe("cume_dist() over (partition by year order by wdi_tertiary_enrollment)
+          - cume_dist() over (partition by year order by wdi_gdp_pc_const_usd)") }} as tertiary_excess
     from wide
     where wdi_tertiary_enrollment is not null
       and wdi_gdp_pc_const_usd is not null

@@ -1,11 +1,16 @@
 """Onset ledger: what each civil-conflict onset of the panel actually is.
 
-Read-only. Reads the panel cache, UCDP/PRIO ACD 26.1 and UCDP GED 26.1, and writes two files to OUT:
+Read-only. Reads the panel, UCDP/PRIO ACD 26.1 and UCDP GED 26.1, and writes two files to OUT:
 - onset_ledger.csv: one row per onset (conflict_onset_t1 = 1), with automatic flags and a suggested class;
 - onset_groups.csv: one row per onset and armed group, with deaths in the onset year and past activity.
 No model output is read, so the ledger can be reviewed blind to the forecasts (see reports/onset_review.md).
 
-    uv run python -I reports/audit_checks/audit_onsets.py . reports
+    uv run python -I reports/audit_checks/audit_onsets.py . reports           # 1990-2025 panel (notebooks' cache)
+    uv run python -I reports/audit_checks/audit_onsets.py . reports duckdb    # 1946-2025 panel (extended DuckDB build)
+
+Before 1989 there is no GED: deaths by armed group and by location are unknown. Every group listed in ACD then
+counts; the onset is `new` if any of them never fought the government, and otherwise takes the quiet years of the
+group that fought most recently. The share of deaths in the country, and so the class `abroad`, cannot be computed.
 """
 import sys
 import zipfile
@@ -14,7 +19,10 @@ from pathlib import Path
 import pandas as pd
 
 ROOT, OUT = Path(sys.argv[1]), Path(sys.argv[2])
-PERIODS = [(1990, 2010, "development"), (2011, 2016, "validation"), (2017, 2024, "test")]  # feature years
+SOURCE = sys.argv[3] if len(sys.argv) > 3 else "cache"
+PERIODS = [(1946, 1989, "before 1990"), (1990, 2010, "development"), (2011, 2016, "validation"),
+           (2017, 2024, "test")]  # feature years
+GED_FIRST_YEAR = 1989
 
 
 def ids(value) -> list[str]:
@@ -23,7 +31,13 @@ def ids(value) -> list[str]:
 
 
 # Inputs ------------------------------------------------------------------------------------------------------
-panel = pd.read_parquet(ROOT / "data/processed/panel.parquet")
+if SOURCE == "duckdb":  # the extended panel, 1946-2025
+    import duckdb
+    with duckdb.connect(str(ROOT / "data/warehouse/war_prediction_1946.duckdb"), read_only=True) as con:
+        panel = con.execute("select * from MARTS.FCT_COUNTRY_YEAR_PANEL").df()
+    panel.columns = panel.columns.str.lower()
+else:  # the notebooks' cache of the Snowflake panel, 1990-2025
+    panel = pd.read_parquet(ROOT / "data/processed/panel.parquet")
 seed = pd.read_csv(ROOT / "dbt/war_prediction/seeds/country_crosswalk.csv")
 seed = seed.dropna(subset=["iso3"])
 
@@ -91,7 +105,12 @@ for o in onsets.itertuples():
     new_share = (carried.loc[~carried["fought_this_government_before"], "ged_deaths"].sum() / total) if total > 0 \
         else float((~carried["fought_this_government_before"]).any())
     returning = carried[carried["fought_this_government_before"]]
-    lead = returning.sort_values("ged_deaths", ascending=False).iloc[0] if len(returning) else None
+    if not len(returning):
+        lead = None
+    elif total > 0:  # the returning group with most deaths that year
+        lead = returning.sort_values("ged_deaths", ascending=False).iloc[0]
+    else:  # no GED (before 1989): the returning group that fought most recently
+        lead = returning.sort_values("quiet_years").iloc[0]
 
     wars = interstate[(interstate["year"].isin([year - 1, year])) & interstate.apply(
         lambda r: gw in ids(r.gwno_a) + ids(r.gwno_b) + ids(r.gwno_a_2nd) + ids(r.gwno_b_2nd), axis=1)]
@@ -123,7 +142,8 @@ for o in onsets.itertuples():
         internationalized=bool((active["type_of_conflict"] == 4).any()),
         state_supporters_of_rebels="; ".join(sorted(set(active["side_b_2nd"].dropna()))),
         interstate_war_same_time="; ".join(sorted(set(wars["side_a"] + " vs " + wars["side_b"]))),
-        near_threshold=bool(total < 50),
+        ged_available=year >= GED_FIRST_YEAR,
+        near_threshold=bool(total < 50) if year >= GED_FIRST_YEAR else None,
         country_restart=int(o.years_since_conflict) == 1,
         suggested_class=suggested,
     ))

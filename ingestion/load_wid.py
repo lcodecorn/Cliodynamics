@@ -4,7 +4,7 @@ from pathlib import Path
 import country_converter as coco
 import pandas as pd
 
-from sf import load_df
+from warehouse import load_df  # Snowflake or local DuckDB, chosen by WAREHOUSE (see warehouse.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 WID_DIR = ROOT / "data" / "raw" / "wid" / "wid_all_data"
@@ -19,7 +19,7 @@ for f in sorted(WID_DIR.glob("WID_data_*.csv")):
     if len(code) != 2:          # skip sub-national files such as WID_data_US-CA.csv
         continue
     d = pd.read_csv(f, sep=";", usecols=["variable", "percentile", "year", "value"])
-    d = d[d["variable"].isin(VARIABLES) & d["percentile"].isin(PERCENTILES) & (d["year"] >= 1989)]
+    d = d[d["variable"].isin(VARIABLES) & d["percentile"].isin(PERCENTILES) & (d["year"] >= 1945)]  # panel from 1946
     d["country_iso2"] = code    # from the file name: keeps Namibia's "NA" as text
     frames.append(d)
 

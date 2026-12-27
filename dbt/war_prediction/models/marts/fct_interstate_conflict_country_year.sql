@@ -9,11 +9,11 @@ with interstate as (
         c.year,
         c.intensity_level,
         -- "Government of Russia (Soviet Union)" vs "Government of Ukraine" -> "Russia (Soviet Union) vs Ukraine"
-        regexp_replace(c.side_a, 'Government of ', '') || ' vs ' || regexp_replace(c.side_b, 'Government of ', '')
+        {{ replace_all('c.side_a', "'Government of '", "''") }} || ' vs ' || {{ replace_all('c.side_b', "'Government of '", "''") }}
             as sides,
         try_to_number(trim(f.value::string)) as gwcode
     from {{ ref('stg_ucdp__conflict_year') }} c,
-         lateral flatten(input => split(c.gwno_loc, ',')) f
+         {{ split_to_rows('c.gwno_loc', 'f') }}
     where c.type_of_conflict = 2
 )
 
@@ -23,7 +23,7 @@ select
     i.year,
     count(distinct i.conflict_id)                                     as n_interstate_conflicts,
     max(iff(i.intensity_level = 2, 1, 0))                             as interstate_war_1000,
-    listagg(distinct i.sides, '; ') within group (order by i.sides)   as interstate_conflicts
+    {{ string_agg_distinct('i.sides', "'; '") }}   as interstate_conflicts
 from interstate i
 join {{ ref('int_country_year_spine') }} s
     on s.gwcode = i.gwcode

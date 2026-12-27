@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from sf import load_df
+from warehouse import load_df  # Snowflake or local DuckDB, chosen by WAREHOUSE (see warehouse.py)
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "26.1"  # the version you downloaded

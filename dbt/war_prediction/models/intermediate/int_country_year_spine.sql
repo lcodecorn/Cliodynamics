@@ -1,6 +1,6 @@
 with years as (
-    select 1989 + row_number() over (order by seq4()) as year
-    from table(generator(rowcount => 60))
+    -- panel_start_year (dbt_project.yml) to 2049; trimmed below to each state's existence and UCDP's coverage
+    {{ year_series(var('panel_start_year'), 2050 - var('panel_start_year')) }}
 ),
 
 ucdp_coverage as (
