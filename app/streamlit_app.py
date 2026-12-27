@@ -5,9 +5,18 @@ Run from the project root:
 Reads Snowflake when it is configured, otherwise the snapshot in app/data/ (see data_source.py).
 The pages are in app/views/; shared data loading, names and chart styling in app/common.py.
 """
+import importlib
+
 import streamlit as st
 
 import common
+import data_source
+
+# Streamlit reruns the page files with new code after a deploy, but keeps imported modules in memory, so a page
+# could call a function that the old common.py lacks. Reloading here (data_source first, as common imports from
+# it) makes every rerun use the current files. Cached data survives: st.cache_data keys on the function's code.
+importlib.reload(data_source)
+importlib.reload(common)
 
 st.set_page_config(page_title="Conflict Risk Explorer", page_icon=":material/public:", layout="wide")
 
