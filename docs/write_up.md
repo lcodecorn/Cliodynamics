@@ -14,6 +14,9 @@ This project builds a country-year panel of conflict history and structural indi
 - **A five-year horizon does not change the picture.** Forecasting onset within five years, where structural pressure should matter more, structural features again give no reliable gain over conflict history. The direction of the small, non-significant difference flips between periods, and the features do not help for long-peaceful countries either (section 8).
 - **Much of conflict history's lead comes from what the target counts.** A review of all 152 onsets found that 47% are not new conflicts. They are relapses, restarts after a single quiet year, conflicts fought mostly abroad, or by-products of a war between states. Their share rises from 40% of onsets in 1991–2011 to 72% in 2018–2025, and conflict history anticipates almost all of them (section 10).
 - **A pre-registered re-test on onsets after real peace is inconclusive.** On onsets after at least two years of peace, fought at home, the full model does not beat conflict history: PR-AUC difference −0.014, 90% interval −0.058 to +0.047. The closest thing to a gain is on genuinely new armed conflicts: +0.045, interval −0.005 to +0.114.
+- **A second pre-registered test, on years no model had seen, points the same way without settling it.** The panel was extended back to 1946. Each year of 1960–1989 was forecast with only earlier years, on 88 new armed conflicts.
+  - The full model's gain over conflict history is +0.012 in PR-AUC (90% interval −0.002 to +0.037): **inconclusive by the rule fixed in advance, but every comparison is positive.** LightGBM with structural features (+0.023, interval +0.008 to +0.052) clears zero.
+  - New conflicts stay close to unforecastable one year ahead: the best PR-AUC is under three times random (section 11).
 - **On one narrow task, its models rank onsets higher than VIEWS**, the reference system for forecasting political violence. The task is spotting new conflicts among countries at peace, not what VIEWS is built for: forecasting fatalities, most of which occur in ongoing wars (section 9).
   - **On this project's target** (civil conflict onsets of 2022–2025): a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts.
   - **On VIEWS's own definition**, built from UCDP's event data: 0.18–0.24 against 0.08.
@@ -24,7 +27,7 @@ This project builds a country-year panel of conflict history and structural indi
 
 ## 1. Question and approach
 
-**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 11).
+**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 12).
 
 **Unit and sample.** Country-years from 1990. A country already in civil conflict in year *t* cannot have an onset, so it is excluded from the onset sample. Training an onset model on those years would teach it that being at war predicts peace. This leaves **4,933 at-risk country-years and 152 onsets (3.1%)**.
 
@@ -275,23 +278,75 @@ Removing the restarts and the onsets fought abroad does not reveal a reliable ga
 - led by Chad, Uganda, Ukraine, the Republic of the Congo and Algeria;
 - Russia and Burundi are not ranked: each had only one quiet year, so their risk is a restart.
 
-## 11. Limitations
+## 11. A fresh test: new armed conflicts before 1990
 
-- **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. Onsets after real peace number only 30 in the same years (section 10). The conclusions are about what is *not* demonstrated as much as about what is.
-- **Onset verdicts rest partly on judgment.** 20 of the 152 verdicts of the onset review have medium or low confidence: successor groups, and links to a war between states. One reviewer made them. They barely change the re-test, but a second review against UCDP's conflict encyclopedia would strengthen them.
+Every result so far comes from years that were looked at several times. The leads for structural features (section 10 and the exploratory notebook 10) all pointed to **new armed conflicts**, where conflict history has nothing to go on. A clean test needed years no model had seen.
+
+**The extended panel.** An optional build of the panel starts in 1946 ([warehouse_migration.md](warehouse_migration.md)): 11,528 country-years, 180 countries, including five states that ended before 1990 (East Germany, South Vietnam, South Yemen, Zanzibar, Tibet). Conflict history, governance (V-Dem), ethnic exclusion (EPR) and borders are complete from 1946, demography (UN WPP) from 1950. The World Bank starts in 1960, inequality data is sparse before 1980, and IMF fiscal data, hence the cliodynamic indices, starts in 1980 ([data_quality.md](data_quality.md)).
+
+**The onsets before 1990** were reviewed by the same rules as the later ones, adapted to the absence of event data before 1989 ([reports/onset_review.md](../reports/onset_review.md), section 6).
+- **New conflicts were about 80% of onsets in every decade before 1990.** Their share then falls steadily: 63% in the 1990s, 55% in the 2000s, 47% in the 2010s, 27% in the 2020s.
+- Part of the early share comes from decolonisation (the first conflict of a new state is necessarily new) and from UCDP's history starting in 1946.
+- The fall since 1990 is clear: civil conflict has increasingly become the same conflicts coming back.
+
+**The test** was pre-registered and committed before it was written ([preregistration_pre1990.md](preregistration_pre1990.md)), then run once (notebook 11, [execution record](preregistration_pre1990_execution.md)).
+- **Inputs pinned:** every input, including the panel's contents, is pinned by a fingerprint.
+- **Target:** new armed conflicts, meaning a government and an armed group fighting at 25 or more deaths for the first time.
+- **Evaluation:** each feature year 1960–1989 is forecast by the frozen models of section 5, trained only on the years before it, from 1946. No row from 1990 or later is used.
+- **Events:** 88 new armed conflicts, almost four times the 24 of section 10.
+
+![New armed conflicts before 1990: results](figures/pre1990_results.png)
+
+| Analysis | Events | Difference from conflict history in PR-AUC (90% interval) |
+|---|---|---|
+| **Primary: full model E2** | 88 | **+0.012** (−0.002 to +0.037) |
+| LightGBM, all features | 88 | **+0.023** (+0.008 to +0.052) |
+| Onset after real peace, E2 | 89 | +0.008 (−0.004 to +0.026) |
+| Possibly fought abroad excluded, E2 | 84 | +0.015 (−0.004 to +0.041) |
+| Medium-confidence verdicts excluded, E2 | 77 | +0.010 (−0.003 to +0.036) |
+| 1960–1974, E2 | 44 | +0.014 (+0.003 to +0.033) |
+| 1975–1989, E2 | 44 | +0.018 (−0.016 to +0.063) |
+| Every onset, E2 | 110 | +0.010 (−0.014 to +0.032) |
+
+- **The primary result is inconclusive, narrowly.** The interval crosses zero at −0.002. It also bounds any gain of E2 from above, at about +0.04.
+- **Every comparison points the same way.** All eight estimates are positive, and two intervals are above zero:
+  - the pre-registered test of the strongest structural model (LightGBM);
+  - the first half of the period.
+- **E2 is the weakest of the structural models.** It averages a model with structural features with LightGBM on conflict history only, which has almost nothing to work with for new conflicts. This is an observation after the fact. E2 stayed the primary model because it was fixed in advance, so that the model could not be chosen after seeing results.
+- **The absolute level is low.** Conflict history alone barely beats random on new conflicts:
+  - PR-AUC 0.034 for conflict history, 0.046 for E2, 0.057 for LightGBM, against 0.021 at random;
+  - ROC-AUC 0.57–0.69;
+  - 24–32% of new conflicts in each year's top 20, against 19% at random.
+
+  The probabilities are poorly calibrated. Structural features move the forecast from barely better than random to somewhat better than random; no model here is a usable early warning for new conflicts one year ahead.
+
+**What this adds.** Across two eras and two pre-registered tests, structural indicators have not produced a statistically reliable gain over conflict history in the primary comparison. On the question closest to Turchin's theory, though, the direction is now consistent everywhere it was tested:
+- in 2011–2025 (section 10 and notebook 10);
+- before 1990, on almost four times more events, in years no model had seen.
+
+The structural features of this era are mostly governance, demography and ethnic exclusion; the result does not transfer automatically to today, when conflicts are increasingly relapses.
+
+## 12. Limitations
+
+- **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. Onsets after real peace number only 30 in the same years (section 10), and new armed conflicts 88 in 1960–1989 (section 11). The conclusions are about what is *not* demonstrated as much as about what is.
+- **Onset verdicts rest partly on judgment.** One reviewer made them all, and some have medium or low confidence: successor groups, and links to a war between states.
+  - 20 of the 152 verdicts of 1991–2025; 24 of the 138 before 1990.
+  - Before 1989 there is no event data, so who led the fighting and where it took place are judged from UCDP's conflict list.
+  - Excluding the medium verdicts barely changes either test, but a second review against UCDP's conflict encyclopedia would strengthen them.
 - **Civil conflict only.**
   - Wars between states are outside the target. Russia and Ukraine, at war since 2022, count as "without civil conflict": their probability is the risk of a new civil conflict on their territory. The app flags these countries and names the states at war.
   - Conflicts are assigned to the country whose government or territory is contested (UCDP's conflict location), not to every country where the fighting takes place. A conflict fought mostly abroad, such as Rwanda's with the FDLR in DR Congo, counts for Rwanda only.
   - A conflict in a state that disappeared before 1990 (South Vietnam, South Yemen) is not in its successor's history.
+  - Wars of independence fought before a state existed (Algeria, Kenya, Indochina…) are outside the panel, so a country's history starts at independence.
 - **Data revisions.** The panel holds the latest revision of each source, not the values known at the time. A real-time backtest (notebook 08) applies the publication delays and uses the UCDP releases of the time. It finds no loss for the conflict-history models, but its 11 onsets cannot rule out a small one. It cannot undo revisions of the structural sources, whose past versions are not in the project.
 - **Projected and lagged inputs.** For the most recent year, population and fiscal data are projections, ethnic-power data is carried forward from 2021, and some variables are filled from earlier years.
 - **Annual data cannot see triggers.** Coups, contested elections, spillover from a neighbor's insurgency (Benin and Togo in 2022) or short cross-border incursions happen within a year and are not in the panel.
 - **Contributions are not causes.** Correlated features share their weight, so a feature's contribution describes the model's reasoning, not the effect of that variable.
 
-## 12. Next steps
+## 13. Next steps
 
 1. **Score the 2026 forecasts** of this project and of VIEWS once UCDP 27.1 is published ([refresh.md](refresh.md), step 4). That includes the forecast on onsets after real peace (section 10).
-2. **More events for new conflicts.** Start in 1946 for the well-covered sources (UCDP, V-Dem, UN population data, EPR), and apply the new target at the five-year horizon.
+2. **More events for new conflicts.** The 1946 extension gave 88 (section 11). Next: the five-year horizon on new armed conflicts, which multiplies the positive cases. Also smaller units, where structural grievances can be matched to the groups that rebel (item 4).
 3. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
 4. **Other units of analysis** (sub-national regions, ethnic groups), where structural grievances can be matched to the groups that actually rebel. Also more direct measures of Turchin's pressures, such as real wages and elite overproduction.
 5. **Interstate conflict** as a separate target, at the level of pairs of countries.
@@ -306,6 +361,7 @@ The [README](../README.md) describes the setup: Snowflake, dbt and the data down
 - [07_views_comparison.ipynb](../notebooks/07_views_comparison.ipynb): the comparison with VIEWS. VIEWS data (CC BY-NC) is downloaded from its API into `data/raw/views/`, and UCDP GED 26.1 from ucdp.uu.se into `data/raw/ucdp_ged/`. Neither is committed.
 - [08_realtime_backtest.ipynb](../notebooks/08_realtime_backtest.ipynb): the real-time backtest, with runs tracked in the MLflow experiment `conflict-onset-realtime`. It needs the archived UCDP releases downloaded by `ingestion/download_ucdp_vintages.py` into `data/raw/ucdp_vintages/`, which are not committed.
 - [09_peace2_target.ipynb](../notebooks/09_peace2_target.ipynb): the pre-registered re-test on onsets after real peace, with runs tracked in the MLflow experiment `conflict-onset-peace2`. It needs the onset review ([reports/onset_review.csv](../reports/onset_review.csv)), built and checked by `reports/audit_checks/audit_onsets.py` and `audit_onset_review.py`.
+- [11_pre1990_test.ipynb](../notebooks/11_pre1990_test.ipynb): the pre-registered test before 1990, with runs tracked in the MLflow experiment `conflict-onset-pre1990`. It needs the extended DuckDB build (`dbt build --profiles-dir profiles --target duckdb_1946 --vars '{panel_start_year: 1946, cliodynamic_exact_ties: true}'`, see [warehouse_migration.md](warehouse_migration.md)) and both onset review files. Do not re-run it: it was run once, as pre-registered.
 
 ## References
 

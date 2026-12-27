@@ -161,8 +161,10 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 │   ├── 08_realtime_backtest.ipynb  notebook 04's models re-run with only the data published at forecast time
 │   ├── 09_peace2_target.ipynb    pre-registered test on onsets after 2+ years of peace, fought at home
 │                                   (docs/preregistration_peace2.md); 2026 forecast on that target
-│   └── 10_exploratory_leads.ipynb  exploratory: five-year horizon, small theory-driven models, neighbour spread;
+│   ├── 10_exploratory_leads.ipynb  exploratory: five-year horizon, small theory-driven models, neighbour spread;
 │                                   leads for the next pre-registered test
+│   └── 11_pre1990_test.ipynb     pre-registered test on new armed conflicts, 1960–1989, with the extended build
+│                                   (docs/preregistration_pre1990.md)
 ├── reports/                      audit of leakage, targets, evaluation and the VIEWS comparison
 ├── src/cliodynamics/realtime.py  conflict features from any UCDP release, used by notebook 08
 ├── pyproject.toml / uv.lock      Python environment
@@ -378,6 +380,11 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
   - **The re-test.** It covers onsets after at least two years of peace, fought at home (notebook 09, [pre-registered](docs/preregistration_peace2.md)), with 30 onsets in 2011–2024.
   - **The result is inconclusive:** the full model's PR-AUC difference from conflict history is −0.014 (90% interval −0.058 to +0.047).
   - **The closest thing to a gain** is on genuinely new armed conflicts: +0.045 (−0.005 to +0.114), on 24 events.
+- **A fresh test before 1990 points the same way, without settling it.**
+  - **The test.** An optional build extends the panel back to 1946. Each year of 1960–1989 is forecast with only earlier years, on 88 new armed conflicts. It was pre-registered and run once (notebook 11, [pre-registration](docs/preregistration_pre1990.md)).
+  - **Inconclusive, narrowly.** The full model's gain over conflict history is +0.012 in PR-AUC (90% interval −0.002 to +0.037).
+  - **But every comparison is positive.** LightGBM with structural features clears zero (+0.023, interval +0.008 to +0.052).
+  - **New conflicts stay close to unforecastable one year ahead:** the best PR-AUC is under three times random.
 - **On one narrow task, the models rank onsets higher than VIEWS**, the reference system for forecasting political violence (notebook 07).
   - **The task:** spotting civil-conflict onsets in 2022–2025 among countries at peace.
   - **On this project's target:** a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts. Averaged year by year, VIEWS reaches 0.25.
@@ -403,6 +410,7 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - [x] Extension: comparison with VIEWS (notebook 07). On onsets in 2022–2025 among countries at peace, this project's models rank the onsets higher than VIEWS's fatality forecasts, on this project's target and on VIEWS's own definition built from UCDP GED (10 and 11 onsets).
 - [x] Extension: forensic audit and real-time backtest (`reports/`, notebook 08). The conflict-history models lose no skill when restricted to the data published at forecast time, and the gap over VIEWS remains on this narrow task.
 - [x] Extension: onset review and pre-registered re-test (`reports/onset_review.md`, notebook 09). Every onset is classified as new, relapse, restart, fought abroad or spillover. On onsets after at least two years of peace, fought at home, structural features give no reliable gain (inconclusive); the closest thing to a gain is on genuinely new armed conflicts.
+- [x] Extension: DuckDB warehouse and pre-registered test before 1990 (`docs/warehouse_migration.md`, notebook 11). The pipeline runs locally without Snowflake. An optional build extends the panel to 1946. On 88 new armed conflicts of 1960–1989, structural features rank new conflicts better in every comparison, but the primary test is inconclusive (+0.012, interval −0.002 to +0.037).
 - [ ] Extensions: score the 2026 forecasts (both systems) with UCDP 27.1, interstate dyad-years, country-month data, sub-national units, a PSI deep dive for France
 
 ---
