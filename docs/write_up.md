@@ -12,6 +12,8 @@ This project builds a country-year panel of conflict history and structural indi
 - **The chosen model is E2**, an average of a logistic regression with structural features and LightGBM on conflict history. It ranked countries best in both evaluation periods (ROC-AUC 0.91 and 0.93). It produces the **2026 forecast**: about 3.5 expected onsets among the 142 countries without civil conflict in 2025, led by Chad, Uganda and Russia.
 - **Composite indices are weaker than their parts.** The Political Stress Index has a moderate signal (AUC 0.61), below some of its own components, and its "rising pressure" version has none one year ahead. Turchin's theory describes pressures that build over decades, while the exact year of an onset depends on triggers that annual data does not capture.
 - **A five-year horizon does not change the picture.** Forecasting onset within five years, where structural pressure should matter more, structural features again give no reliable gain over conflict history. The direction of the small, non-significant difference flips between periods, and the features do not help for long-peaceful countries either (section 8).
+- **Much of conflict history's lead comes from what the target counts.** A review of all 152 onsets found that 47% are not new conflicts. They are relapses, restarts after a single quiet year, conflicts fought mostly abroad, or by-products of a war between states. Their share rises from 40% of onsets in 1991–2011 to 72% in 2018–2025, and conflict history anticipates almost all of them (section 10).
+- **A pre-registered re-test on onsets after real peace is inconclusive.** On onsets after at least two years of peace, fought at home, the full model does not beat conflict history: PR-AUC difference −0.014, 90% interval −0.058 to +0.047. The closest thing to a gain is on genuinely new armed conflicts: +0.045, interval −0.005 to +0.114.
 - **On one narrow task, its models rank onsets higher than VIEWS**, the reference system for forecasting political violence. The task is spotting new conflicts among countries at peace, not what VIEWS is built for: forecasting fatalities, most of which occur in ongoing wars (section 9).
   - **On this project's target** (civil conflict onsets of 2022–2025): a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts.
   - **On VIEWS's own definition**, built from UCDP's event data: 0.18–0.24 against 0.08.
@@ -22,7 +24,7 @@ This project builds a country-year panel of conflict history and structural indi
 
 ## 1. Question and approach
 
-**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 10).
+**Target.** The onset of a civil armed conflict in year *t+1*, in a country at peace in year *t*. Armed conflict follows the UCDP/PRIO definition: an armed conflict involving the government that causes at least 25 battle-related deaths in a calendar year. Only intrastate conflicts (types 3 and 4) count. Wars between states, such as Russia–Ukraine since 2022, are not civil conflicts (see section 11).
 
 **Unit and sample.** Country-years from 1990. A country already in civil conflict in year *t* cannot have an onset, so it is excluded from the onset sample. Training an onset model on those years would teach it that being at war predicts peace. This leaves **4,933 at-risk country-years and 152 onsets (3.1%)**.
 
@@ -221,9 +223,62 @@ The two systems forecast different things: civil conflict onsets per year here, 
   - 10 or 11 onsets are very few.
 - **The 2026 forecasts agree only loosely.** Rank correlation is 0.25, with 12 of the top 20 in common. Both put Chad, Uganda, Russia, Ukraine and Algeria in their top 10. Scoring both once UCDP 27.1 is out will give a comparison where neither had information about the outcome.
 
-## 10. Limitations
+## 10. What the target counts, and a pre-registered re-test
 
-- **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. The conclusions are about what is *not* demonstrated as much as about what is.
+### Every onset reviewed
+
+The target counts every UCDP onset: a country going from no civil conflict to 25 or more battle deaths. That definition mixes very different events. Each of the 152 onsets was classified by rules written down before any verdict, from UCDP's conflict and event data ([reports/onset_review.md](../reports/onset_review.md)):
+
+| Kind of onset | Onsets | Share | 1991–2011 | 2012–2017 | 2018–2025 |
+|---|---|---|---|---|---|
+| **New:** an armed group fighting this government for the first time | 81 | 53% | 59 | 15 | 7 |
+| **Relapse:** the same group back after two or more quiet years | 35 | 23% | 21 | 6 | 8 |
+| **Restart:** the same group back after a single quiet year | 25 | 16% | 14 | 6 | 5 |
+| **Abroad:** most of the deaths outside the country (Rwanda–FDLR in DR Congo, United States–al-Qaida) | 9 | 6% | 3 | 2 | 4 |
+| **Spillover:** produced by a war between states (Iraq 2004, Russia 2023) | 2 | 1% | 1 | 0 | 1 |
+
+- **New conflicts are a shrinking share of onsets:** 60% in 1991–2011, 52% in 2012–2017, 28% in 2018–2025.
+- **Conflict history anticipates almost everything that is not new.** In validation and test, 31 of the 32 onsets that are not new conflicts were in both models' yearly top 20. The exception is Mozambique 2013, Renamo returning after twenty quiet years.
+- **New conflicts are where structural features show.** On the 22 new conflicts of validation and test, E2 put 12 in its top 20 against 9 for conflict history alone (median rank 16.5 against 25). The largest gains were Tunisia 2013, Malaysia 2013, Cameroon 2015 and Burkina Faso 2018.
+- **This explains why validation and test disagreed** (section 6). New conflicts were 52% of the validation onsets but 28% of the test onsets.
+- **Four onsets are closer to wars between states than to civil wars,** although UCDP codes them as civil: DR Congo 1996, Georgia 2008, Ukraine 2014 and Azerbaijan 2020. In each, another state's army fought, but UCDP codes that state only as a supporter.
+
+### The re-test
+
+The review suggested a sharper question: **do structural features help on civil conflicts that break out after real peace, on the country's own territory?** It was tested under a protocol fixed before any model was run ([preregistration_peace2.md](preregistration_peace2.md)):
+- **Target:** an onset after at least two years of peace, excluding onsets fought abroad or produced by a war between states. That gives 96 onsets, 30 of them in feature years 2011–2024.
+- **Models and evaluation:** the six models of section 5 with their frozen settings, rolling-origin forecasts pooled over 2011–2024.
+- **Decision rule, fixed in advance:** E2 against B2 on the paired PR-AUC difference. Structural features "improve" the forecast if the 90% interval lies above zero, "worsen" it if below, and the result is "inconclusive" otherwise.
+
+![Onset after real peace: results](figures/peace2_results.png)
+
+| Analysis | Onsets | E2 − B2 PR-AUC (90% interval) |
+|---|---|---|
+| **Onset after 2+ years of peace, at home** (primary) | 30 | **−0.014** (−0.058 to +0.047) |
+| New armed conflict only | 24 | +0.045 (−0.005 to +0.114) |
+| Medium-confidence spillovers kept | 31 | −0.004 (−0.049 to +0.049) |
+| Interstate-like onsets excluded | 28 | +0.002 (−0.039 to +0.057) |
+| 2011–2016 only | 18 | +0.039 (−0.050 to +0.109) |
+| 2017–2024 only | 12 | −0.081 (−0.173 to +0.056) |
+| *Original target, same years (exploratory)* | 54 | +0.002 (−0.040 to +0.055) |
+
+- **The primary result is inconclusive.** Conflict history alone reaches a PR-AUC of 0.162, the full model 0.149.
+- **This target is much harder:** a PR-AUC around 0.15, against 0.30 on the original target over the same years (a random model scores 0.017). The one-year restarts were the easy cases.
+- **Ranking and calibration lean towards E2** without deciding anything: ROC-AUC 0.877 against 0.867, 21 against 19 of the 30 onsets in each year's top 20, and better Brier skill and calibration.
+- **The closest thing to a gain is on new armed conflicts.** E2 is +0.045, just short of significance. LightGBM with all structural features is the only model whose interval excludes zero (+0.064, +0.015 to +0.153). It is one comparison among several, so it is a lead, not a finding.
+- **The two periods still point in opposite directions,** with 18 and 12 onsets.
+
+Removing the restarts and the onsets fought abroad does not reveal a reliable gain from structural features at the one-year horizon. It does locate where a gain would most likely be found, on genuinely new conflicts, and shows why the evidence is so thin there: about 24 events. As the protocol stated in advance, differences below about 0.1 in PR-AUC cannot be separated with so few onsets.
+
+**A 2026 forecast on this target** was stored before UCDP 27.1 is published, with its date and fingerprint ([reports/forecast_2026_peace2.csv](../reports/forecast_2026_peace2.csv)):
+- 140 countries at risk, 2.9 expected onsets;
+- led by Chad, Uganda, Ukraine, the Republic of the Congo and Algeria;
+- Russia and Burundi are not ranked: each had only one quiet year, so their risk is a restart.
+
+## 11. Limitations
+
+- **Few events.** 54 onsets across validation and test are too few to separate models whose PR-AUC differs by less than about 0.1. Onsets after real peace number only 30 in the same years (section 10). The conclusions are about what is *not* demonstrated as much as about what is.
+- **Onset verdicts rest partly on judgment.** 20 of the 152 verdicts of the onset review have medium or low confidence: successor groups, and links to a war between states. One reviewer made them. They barely change the re-test, but a second review against UCDP's conflict encyclopedia would strengthen them.
 - **Civil conflict only.**
   - Wars between states are outside the target. Russia and Ukraine, at war since 2022, count as "without civil conflict": their probability is the risk of a new civil conflict on their territory. The app flags these countries and names the states at war.
   - Conflicts are assigned to the country whose government or territory is contested (UCDP's conflict location), not to every country where the fighting takes place. A conflict fought mostly abroad, such as Rwanda's with the FDLR in DR Congo, counts for Rwanda only.
@@ -233,12 +288,13 @@ The two systems forecast different things: civil conflict onsets per year here, 
 - **Annual data cannot see triggers.** Coups, contested elections, spillover from a neighbor's insurgency (Benin and Togo in 2022) or short cross-border incursions happen within a year and are not in the panel.
 - **Contributions are not causes.** Correlated features share their weight, so a feature's contribution describes the model's reasoning, not the effect of that variable.
 
-## 11. Next steps
+## 12. Next steps
 
-1. **Score the 2026 forecasts** of this project and of VIEWS once UCDP 27.1 is published ([refresh.md](refresh.md), step 4).
-2. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
-3. **Other units of analysis** (sub-national regions, ethnic groups), where structural grievances can be matched to the groups that actually rebel. Also more direct measures of Turchin's pressures, such as real wages and elite overproduction.
-4. **Interstate conflict** as a separate target, at the level of pairs of countries.
+1. **Score the 2026 forecasts** of this project and of VIEWS once UCDP 27.1 is published ([refresh.md](refresh.md), step 4). That includes the forecast on onsets after real peace (section 10).
+2. **More events for new conflicts.** Start in 1946 for the well-covered sources (UCDP, V-Dem, UN population data, EPR), and apply the new target at the five-year horizon.
+3. **Sub-annual signals** (monthly event data, protests, elections) to capture the triggers that annual structural data misses.
+4. **Other units of analysis** (sub-national regions, ethnic groups), where structural grievances can be matched to the groups that actually rebel. Also more direct measures of Turchin's pressures, such as real wages and elite overproduction.
+5. **Interstate conflict** as a separate target, at the level of pairs of countries.
 
 ## Reproducing the results
 
@@ -249,6 +305,7 @@ The [README](../README.md) describes the setup: Snowflake, dbt and the data down
 - [06_five_year_horizon.ipynb](../notebooks/06_five_year_horizon.ipynb): the five-year horizon, with runs tracked in the MLflow experiment `conflict-onset-5y`;
 - [07_views_comparison.ipynb](../notebooks/07_views_comparison.ipynb): the comparison with VIEWS. VIEWS data (CC BY-NC) is downloaded from its API into `data/raw/views/`, and UCDP GED 26.1 from ucdp.uu.se into `data/raw/ucdp_ged/`. Neither is committed.
 - [08_realtime_backtest.ipynb](../notebooks/08_realtime_backtest.ipynb): the real-time backtest, with runs tracked in the MLflow experiment `conflict-onset-realtime`. It needs the archived UCDP releases downloaded by `ingestion/download_ucdp_vintages.py` into `data/raw/ucdp_vintages/`, which are not committed.
+- [09_peace2_target.ipynb](../notebooks/09_peace2_target.ipynb): the pre-registered re-test on onsets after real peace, with runs tracked in the MLflow experiment `conflict-onset-peace2`. It needs the onset review ([reports/onset_review.csv](../reports/onset_review.csv)), built and checked by `reports/audit_checks/audit_onsets.py` and `audit_onset_review.py`.
 
 ## References
 

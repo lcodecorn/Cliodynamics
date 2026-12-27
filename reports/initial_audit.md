@@ -26,6 +26,7 @@ Companion reports:
 | [target_audit.md](target_audit.md) | Construction and validity of the one-year and five-year targets |
 | [evaluation_audit.md](evaluation_audit.md) | Splits, validation, test hygiene, uncertainty, metrics |
 | [views_comparability_audit.md](views_comparability_audit.md) | What VIEWS forecasts and whether the comparison is fair |
+| [onset_review.md](onset_review.md) | Added 2026-12-26: what each onset is (new conflict, relapse, restart, fought abroad, spillover), test period reviewed |
 | [audit_checks/](audit_checks/) | Read-only scripts that reproduce every number quoted in these reports |
 | [notebooks/08_realtime_backtest.ipynb](../notebooks/08_realtime_backtest.ipynb) | Real-time-feasible backtest, added after the audit (section 5) |
 

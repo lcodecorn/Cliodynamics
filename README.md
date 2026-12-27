@@ -157,7 +157,9 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 │   ├── 06_five_year_horizon.ipynb  onset within five years: same models, five-year gap, pre-registered test
 │   ├── 07_views_comparison.ipynb   comparison with VIEWS forecasts on the same country-years (2022–2026),
 │   │                               on this project's target and on VIEWS's own definition (UCDP GED)
-│   └── 08_realtime_backtest.ipynb  notebook 04's models re-run with only the data published at forecast time
+│   ├── 08_realtime_backtest.ipynb  notebook 04's models re-run with only the data published at forecast time
+│   └── 09_peace2_target.ipynb    pre-registered test on onsets after 2+ years of peace, fought at home
+│                                   (docs/preregistration_peace2.md); 2026 forecast on that target
 ├── reports/                      audit of leakage, targets, evaluation and the VIEWS comparison
 ├── src/cliodynamics/realtime.py  conflict features from any UCDP release, used by notebook 08
 ├── pyproject.toml / uv.lock      Python environment
@@ -366,6 +368,11 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - **Conflict history is the strongest predictor.** In notebook 04, each year is forecast by a model retrained only on earlier years. On the locked test period (2017–2024, 25 onsets), a logistic regression on three conflict-history features reaches a **PR-AUC of 0.34** (a random model scores 0.02) and puts 80% of onsets in each year's top-20 list.
 - **Structural features do not reliably improve the one-year forecast.** No model with structural features (logistic regression, LightGBM, ensembles) beats conflict history on PR-AUC on the test, even though they led on validation. The best ensemble ranks slightly better (ROC-AUC 0.93, 84% of onsets in the top 20) and catches some onsets after a long peace that history misses.
 - **A five-year horizon does not change this.** Forecasting onset within five years (notebook 06), structural features again give no reliable gain: the small difference from conflict history changes sign between the validation and test periods, and they do not help for long-peaceful countries.
+- **Removing the easy cases does not reveal a hidden gain either.**
+  - **Most onsets are not new conflicts.** A review of all 152 onsets ([reports/onset_review.md](reports/onset_review.md)) found that 47% are relapses, restarts after a single quiet year, or conflicts fought mostly abroad. Conflict history anticipates almost all of them.
+  - **The re-test.** It covers onsets after at least two years of peace, fought at home (notebook 09, [pre-registered](docs/preregistration_peace2.md)), with 30 onsets in 2011–2024.
+  - **The result is inconclusive:** the full model's PR-AUC difference from conflict history is −0.014 (90% interval −0.058 to +0.047).
+  - **The closest thing to a gain** is on genuinely new armed conflicts: +0.045 (−0.005 to +0.114), on 24 events.
 - **On one narrow task, the models rank onsets higher than VIEWS**, the reference system for forecasting political violence (notebook 07).
   - **The task:** spotting civil-conflict onsets in 2022–2025 among countries at peace.
   - **On this project's target:** a PR-AUC of 0.26–0.42, against 0.12 for VIEWS's fatality forecasts. Averaged year by year, VIEWS reaches 0.25.
@@ -390,6 +397,7 @@ The full story (method, results, the 2026 forecast and limitations) is in the **
 - [x] Extension: five-year horizon (onset within 5 years, notebook 06). Structural features give no reliable gain over conflict history at this horizon either.
 - [x] Extension: comparison with VIEWS (notebook 07). On onsets in 2022–2025 among countries at peace, this project's models rank the onsets higher than VIEWS's fatality forecasts, on this project's target and on VIEWS's own definition built from UCDP GED (10 and 11 onsets).
 - [x] Extension: forensic audit and real-time backtest (`reports/`, notebook 08). The conflict-history models lose no skill when restricted to the data published at forecast time, and the gap over VIEWS remains on this narrow task.
+- [x] Extension: onset review and pre-registered re-test (`reports/onset_review.md`, notebook 09). Every onset is classified as new, relapse, restart, fought abroad or spillover. On onsets after at least two years of peace, fought at home, structural features give no reliable gain (inconclusive); the closest thing to a gain is on genuinely new armed conflicts.
 - [ ] Extensions: score the 2026 forecasts (both systems) with UCDP 27.1, interstate dyad-years, country-month data, sub-national units, a PSI deep dive for France
 
 ---

@@ -12,6 +12,8 @@ Run from the project root with the project environment. `WORK` is any empty fold
 | `audit_ucdp_rev.py` | Compares civil-conflict country-years, onset labels and years since conflict between older UCDP/PRIO ACD releases and v26.1 | `uv run python -I reports/audit_checks/audit_ucdp_rev.py . WORK/ucdp_old` |
 | `audit_firstrelease.py` | Rescores the VIEWS window with the labels of the first ACD release covering each forecast year (needs the output of `audit_views.py`) | `uv run python -I reports/audit_checks/audit_firstrelease.py . WORK` |
 | `audit_missing.py` | Tests whether feature values that become missing in year t anticipate an onset in t+1 | `uv run python -I reports/audit_checks/audit_missing.py .` |
+| `audit_onsets.py` | Builds the onset ledger: what each onset is (armed groups, past activity against the same government, share of deaths in the country, threshold, interstate co-occurrence). No model output. Writes `onset_ledger.csv` and `onset_groups.csv` | `uv run python -I reports/audit_checks/audit_onsets.py . reports` |
+| `audit_onset_review.py` | Joins the manual verdicts of `reports/onset_review.csv` with the validation and test ranks of E2 and B2 (official MLflow runs listed in `app/data/evaluation_metrics.parquet`) | `uv run python -I reports/audit_checks/audit_onset_review.py .` |
 
 `audit_ucdp_rev.py` and `audit_firstrelease.py` need older ACD releases in `WORK/ucdp_old/`, named `acd_221.zip`, `acd_231.zip`, `acd_241.zip`, `acd_251.zip`. They were downloaded on 2026-12-05 from `https://ucdp.uu.se/downloads/ucdpprio/ucdp-prio-acd-<version>-csv.zip` (for example `ucdp-prio-acd-231-csv.zip`).
 
