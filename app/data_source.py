@@ -100,7 +100,8 @@ def _download(repo: str, path: str, ref: str, token: str | None) -> bytes:
 
 
 def _remote_snapshot_dir() -> Path | None:
-    """Download the snapshot from the private repository (only when its manifest changed)."""
+    """Download the snapshot from the private repository: every table when its manifest changed, otherwise only
+    tables missing from the cache (a table added to SNAPSHOT_TABLES after the cache was filled)."""
     repo = _setting("CLIO_DATA_REPO")
     if not repo:
         return None
@@ -110,11 +111,14 @@ def _remote_snapshot_dir() -> Path | None:
     REMOTE_CACHE.mkdir(parents=True, exist_ok=True)
     manifest = _download(repo, path("manifest.json"), ref, token)
     cached = REMOTE_CACHE / "manifest.json"
-    if not cached.exists() or cached.read_bytes() != manifest:
-        for name in SNAPSHOT_TABLES:
+    changed = not cached.exists() or cached.read_bytes() != manifest
+    for name in SNAPSHOT_TABLES:
+        target = REMOTE_CACHE / f"{name}.parquet"
+        if changed or not target.exists():
             part = REMOTE_CACHE / f"{name}.parquet.part"
             part.write_bytes(_download(repo, path(f"{name}.parquet"), ref, token))
-            part.replace(REMOTE_CACHE / f"{name}.parquet")
+            part.replace(target)
+    if changed:
         cached.write_bytes(manifest)  # last: an interrupted download is retried on the next call
     return REMOTE_CACHE
 
