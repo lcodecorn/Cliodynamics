@@ -157,7 +157,11 @@ git push
 cd ../..
 ```
 
-Commit and push the code and notebooks of the main repository as usual. Streamlit Community Cloud redeploys the app automatically.
+Before pushing, run the checks locally: `uv run ruff check . && uv run pytest`. They include the app's pages on the new snapshot.
+
+Then commit and push the code and notebooks of the main repository as usual. GitHub Actions runs the same checks; when they pass, it moves the `deploy` branch and Streamlit Community Cloud redeploys the app (README, step 12). If a check fails, the hosted app keeps the last version that passed.
+
+The workflow's secret `CLIO_DATA_TOKEN` (repository **Settings → Secrets and variables → Actions**) expires like the app's: replace both together.
 
 The token in the app's secrets (`CLIO_DATA_TOKEN`) has an expiry date. When it expires, the hosted app can no longer download the snapshot. Create a new read-only token for the private repository and replace it in the app's **Settings → Secrets**.
 
@@ -180,5 +184,5 @@ Then commit, for example: `git commit -m "Refresh data to UCDP 27.1 and produce 
 - [ ] Previous forecast scored and recorded (before the new forecast)
 - [ ] GED link in notebook 07 updated to the new release; both systems scored on the GED outcome
 - [ ] Panel cache deleted; notebook 05 run with `DATA_REFRESHED = True`; findings rewritten
-- [ ] Snapshot exported; app checked locally; pushed; live app checked
+- [ ] Snapshot exported; app checked locally; `uv run pytest` passes; pushed; CI green; live app checked
 - [ ] sources.md, data_quality.md, definitions.md, write-up and README updated

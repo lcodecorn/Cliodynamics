@@ -1,5 +1,7 @@
 # Cliodynamics: Global Conflict Risk Explorer
 
+[![CI](https://github.com/lcodecorn/Cliodynamics/actions/workflows/ci.yml/badge.svg)](https://github.com/lcodecorn/Cliodynamics/actions/workflows/ci.yml)
+
 **Which countries are most at risk of a new civil conflict next year, and do the slow-building pressures that historians describe help tell them apart?**
 
 Cliodynamics turns nine international datasets into a single view of **176 states from 1990 to 2025**: their conflict history, politics, economy, demography and public finances. On that foundation it forecasts the **onset of civil armed conflict one year ahead**, and puts the results in an interactive web app.
@@ -165,11 +167,14 @@ The comparison with VIEWS (notebook 07) also uses two sources outside the panel:
 │                                   leads for the next pre-registered test
 │   ├── 11_pre1990_test.ipynb     pre-registered test on new armed conflicts, 1960–1989, with the extended build
 │                                   (docs/preregistration_pre1990.md)
-│   └── 12_survival_exploratory.ipynb  exploratory: discrete-time hazard and competing-risks models (new conflict
+│   ├── 12_survival_exploratory.ipynb  exploratory: discrete-time hazard and competing-risks models (new conflict
 │                                   vs conflict coming back), risk over 1–5 years from one model
+│   └── 13_cause_specific_hazards.ipynb  exploratory: one model per kind of onset, frailty, five-year recalibration
 ├── reports/                      audit of leakage, targets, evaluation and the VIEWS comparison
-├── src/cliodynamics/realtime.py  conflict features from any UCDP release, used by notebook 08
-├── pyproject.toml / uv.lock      Python environment
+├── src/cliodynamics/             shared code: models and evaluation, targets, conflict features by UCDP release
+├── tests/                        protocol fingerprints, targets, models, notebooks, data download, app pages
+├── .github/workflows/ci.yml      checks on every push; deploys the app when they pass (step 12)
+├── pyproject.toml / uv.lock      Python environment (dev tools: pytest, ruff)
 └── .env.example                  template for Snowflake credentials
 ```
 
@@ -331,7 +336,7 @@ If Snowflake is unavailable (for example after the trial ends), `uv run python a
 
 To test the snapshot locally: `CLIO_DATA_SOURCE=snapshot uv run streamlit run app/streamlit_app.py`. The app's theme is in `.streamlit/config.toml`.
 
-**Publishing on Streamlit Community Cloud** (free): sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create an app from this repository, and set the main file path to `app/streamlit_app.py`. The hosted app installs only `app/requirements.txt`. In the app's **Settings → Secrets**, add:
+**Publishing on Streamlit Community Cloud** (free): sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create an app from this repository on the **`deploy` branch** (step 12), and set the main file path to `app/streamlit_app.py`. The hosted app installs only `app/requirements.txt`. In the app's **Settings → Secrets**, add:
 
 ```toml
 CLIO_DATA_REPO = "<owner>/<private-data-repo>"
@@ -340,7 +345,26 @@ CLIO_DATA_TOKEN = "<fine-grained token with read-only access to that repository'
 
 Never add Snowflake credentials to a public app.
 
-### 12. Yearly refresh
+### 12. Checks and deployment
+
+Every push and pull request runs the checks in [.github/workflows/ci.yml](.github/workflows/ci.yml) on GitHub Actions:
+
+| Check | What it catches |
+|---|---|
+| **Protocol** (`tests/test_protocol.py`) | An edit to a pre-registered file: both pre-registrations, the target code, the shared model code, the onset reviews and the frozen 2026 forecast must match the SHA-256 fingerprints recorded before their analysis ran. |
+| **Targets and models** | Errors in the target definitions (peace of two years, onsets at home), in the review files, or in the rolling forecast (a model trained on outcomes not yet known at forecast time). |
+| **Notebooks** | A notebook saved with an error. Notebooks are never re-run by CI. |
+| **Data and app** | A table the app reads that is missing from the snapshot, or a page that raises an exception. The app runs headless on the real snapshot, downloaded from the private data repository. |
+| **dbt** | Broken references, YAML or macros, in the 1990 and the 1946 builds (`dbt parse`, no data needed). |
+| **Lint** | Unused imports, syntax problems and other mistakes (ruff). |
+
+Run them locally before pushing: `uv run ruff check . && uv run pytest`.
+
+**Deployment.** The hosted app follows the **`deploy`** branch, not `main`. When every check passes on `main`, the last job moves `deploy` to that commit and Streamlit Community Cloud redeploys. A commit that fails a check never reaches the hosted app. A daily run also checks the app's code against the latest snapshot in the data repository, so a snapshot that breaks the app is reported within a day.
+
+The workflow needs the same two settings as the hosted app, as repository secrets (**Settings → Secrets and variables → Actions**): `CLIO_DATA_REPO` and `CLIO_DATA_TOKEN`. Without them, the tests that need the snapshot are skipped on pull requests and fail on `main`.
+
+### 13. Yearly refresh
 
 When UCDP releases a new version (usually around June), follow **[docs/refresh.md](docs/refresh.md)**: download and load the new files, rebuild with dbt, **score the previous forecast** against what happened, produce the next forecast with notebook 05, and update the app snapshot. Notebooks 04 and 06 are the evaluation record and are not re-run in a routine refresh.
 

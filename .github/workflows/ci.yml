@@ -1,0 +1,95 @@
+# Checks on every push and pull request; deployment of the app when they pass on main.
+#
+# The Streamlit app is deployed from the `deploy` branch, never from main directly: the last job moves `deploy` to
+# the tested commit only when every check passed. A broken commit on main therefore never reaches the hosted app.
+#
+# Secrets (Settings > Secrets and variables > Actions), the same values as in the Streamlit app's secrets:
+#   CLIO_DATA_REPO   owner/name of the private snapshot repository
+#   CLIO_DATA_TOKEN  a read-only token for it
+# Without them (pull requests from forks), the tests that need the snapshot are skipped; on main they are required.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"  # daily: the app's code against the latest snapshot in the data repository
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --only-group dev
+      - run: uv run --no-sync ruff check .
+
+  test:
+    name: Tests (protocol, targets, models, notebooks, app)
+    runs-on: ubuntu-latest
+    env:
+      CLIO_DATA_SOURCE: snapshot
+      CLIO_DATA_REPO: ${{ secrets.CLIO_DATA_REPO }}
+      CLIO_DATA_TOKEN: ${{ secrets.CLIO_DATA_TOKEN }}
+      # On main and in the daily run, a missing snapshot is a failure, not a skip
+      CLIO_REQUIRE_APP_DATA: ${{ (github.event_name == 'pull_request') && '0' || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync pytest
+
+  dbt:
+    name: dbt (parse both builds)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dbt/war_prediction
+    env:
+      # dbt parse reads no data; the warehouse files (built locally from the raw data) are not in the repository
+      DUCKDB_PATH: /tmp/war_prediction.duckdb
+      DUCKDB_PATH_1946: /tmp/war_prediction_1946.duckdb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync dbt deps
+      - name: Parse the 1990 panel (default build)
+        run: uv run --no-sync dbt parse --profiles-dir profiles --no-partial-parse
+      - name: Parse the extended 1946 panel
+        run: >
+          uv run --no-sync dbt parse --profiles-dir profiles --no-partial-parse --target duckdb_1946
+          --vars '{panel_start_year: 1946, cliodynamic_exact_ties: true}'
+
+  deploy:
+    name: Deploy (move the deploy branch)
+    needs: [lint, test, dbt]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Fast-forward only: a plain push is refused if deploy is not an ancestor of the tested commit
+      - run: git push origin "${GITHUB_SHA}:refs/heads/deploy"
