@@ -166,7 +166,8 @@ if row is not None and row["status"] == "at_risk":
         st.markdown(
             f"The forecast ({c.pct(row['p_e2'])}) is the average of two models. A **logistic regression** on conflict "
             f"history and about 50 structural indicators gives {c.pct(row['p_logit'])}; the charts above break it "
-            f"down. **Gradient-boosted trees (LightGBM)** on conflict history alone give {c.pct(row['p_lgbm_history'])}:"
+            f"down. **Gradient-boosted trees (LightGBM)** on conflict history alone give "
+            f"{c.pct(row['p_lgbm_history'])}:"
         )
         c.chart(contribution_chart([f"{lbl}: {val}" for lbl, val in zip(lgbm["label"], lgbm["value_text"])],
                                    lgbm["contribution"].tolist(),

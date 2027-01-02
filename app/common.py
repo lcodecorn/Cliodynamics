@@ -265,7 +265,8 @@ def footer() -> None:
     left.caption(
         "**Sources:** UCDP/PRIO Armed Conflict Dataset 26.1 · V-Dem v16 · World Bank WDI · UN World Population "
         "Prospects 2024 · Ethnic Power Relations 2021 · World Inequality Database · IMF World Economic Outlook · "
-        "COW Direct Contiguity 3.2 · Gleditsch-Ward list of states. Each dataset remains subject to its provider's terms."
+        "COW Direct Contiguity 3.2 · Gleditsch-Ward list of states. "
+        "Each dataset remains subject to its provider's terms."
     )
     source = source_label()
     source = re.sub(r"snapshot exported (\S+).*", r"snapshot of \1", source)  # no technical detail for visitors

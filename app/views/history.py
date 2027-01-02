@@ -53,7 +53,8 @@ st.html(f'<p class="lede">Where civil conflicts were fought each year since {fir
 c1, c2 = st.columns([3, 2], gap="large")
 year = c1.slider("Year", min_value=first, max_value=last, value=last)
 layer = c2.selectbox("Map", ["Conflict status", *ordered],
-                     help="Indicators are listed by how well each one, on its own, ranks the next year's new conflicts.")
+                     help="Indicators are listed by how well each one, on its own, ranks the next year's "
+                          "new conflicts.")
 
 this_year = panel[panel["year"] == year]
 last_year = panel[panel["year"] == year - 1]

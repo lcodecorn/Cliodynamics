@@ -115,7 +115,8 @@ fig.add_annotation(x=0, y=-0.6, text="Conflict history alone", showarrow=False, 
                    font=dict(color=pal["muted"], size=12))
 fig.update_yaxes(tickfont_color=pal["ink"])
 c.chart(fig)
-crosses = all(m.loc[(h, s, k), "vs_b2_lo"] < 0 < m.loc[(h, s, k), "vs_b2_hi"] for h, s, _ in SETTINGS for k, _, _ in SERIES)
+crosses = all(m.loc[(h, s, k), "vs_b2_lo"] < 0 < m.loc[(h, s, k), "vs_b2_hi"]
+              for h, s, _ in SETTINGS for k, _, _ in SERIES)
 st.caption("Each dot is the gain over conflict history alone, with its 90% interval from resampling whole "
            "countries. " + ("Every interval crosses zero, and the sign flips between periods: " if crosses else "")
            + "structural data looked helpful one year ahead on the validation years, then not on the test, and the "
@@ -136,7 +137,8 @@ with st.expander("All models, one year ahead"):
     } for key, label in MODELS])
     st.dataframe(table, hide_index=True, width="stretch", column_config={
         "Validation": st.column_config.NumberColumn(
-            "PR-AUC, validation", format="%.2f", help="Onsets of 2012–2017, used to compare models and choose settings"),
+            "PR-AUC, validation", format="%.2f",
+            help="Onsets of 2012–2017, used to compare models and choose settings"),
         "Test": st.column_config.NumberColumn("PR-AUC, test", format="%.2f",
                                               help=f"Onsets of {first_test}–{last_test}, evaluated once"),
         "Ranking (ROC-AUC)": st.column_config.NumberColumn(format="%.2f", help="Test period. 0.5 = chance"),

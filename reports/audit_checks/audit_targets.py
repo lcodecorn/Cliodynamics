@@ -1,4 +1,6 @@
-import pandas as pd, numpy as np, sys
+import pandas as pd
+import numpy as np
+import sys
 pd.set_option("display.width", 220); pd.set_option("display.max_columns", 40)
 R = sys.argv[1]
 panel = pd.read_parquet(f"{R}/data/processed/panel.parquet")

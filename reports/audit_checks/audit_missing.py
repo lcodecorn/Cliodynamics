@@ -1,4 +1,5 @@
-import pandas as pd, numpy as np, sys
+import pandas as pd
+import sys
 from scipy.stats import fisher_exact
 R=sys.argv[1]
 p = pd.read_parquet(f"{R}/data/processed/panel.parquet").sort_values(["iso3","year"])

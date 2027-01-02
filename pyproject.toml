@@ -34,3 +34,29 @@ cliodynamics = "cliodynamics:main"
 [build-system]
 requires = ["uv_build>=0.12.21,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff==0.15.0",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+# Notebooks are results: never rewritten by a linter (09 and 11 were run once and are part of their protocol)
+extend-exclude = ["notebooks", "dbt", "data", "app/data", "mlruns"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts put the project folders on sys.path (or load .env) before importing from them
+"ingestion/*" = ["E402"]
+# Audit scripts are records of one-off checks, kept as they were run (compact style with semicolons)
+"reports/audit_checks/*" = ["E402", "E501", "E701", "E702"]
+"app/*" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

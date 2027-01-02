@@ -134,7 +134,9 @@ def candidate_civil(year: int, release: str, placeholders: bool = False) -> tupl
     """
     ev = read_candidate(year)
     sb = ev[ev["type_of_violence"] == 1].copy()
-    first_code = lambda s: pd.to_numeric(s.astype(str).str.split(",").str[0].str.strip(), errors="coerce")
+    def first_code(s):
+        return pd.to_numeric(s.astype(str).str.split(",").str[0].str.strip(), errors="coerce")
+
     sb["gwnoa_num"] = first_code(sb["gwnoa"])
     sb["gwnob_num"] = first_code(sb["gwnob"])
     by_conflict = sb.groupby("conflict_new_id").agg(

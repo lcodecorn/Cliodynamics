@@ -93,7 +93,8 @@ print(dup_gw[["gwcode", "country_name", "first_year", "last_year"]].to_string(in
 
 print("\nISO3 codes shared by several GW entities (check that years do not overlap):")
 shared = gw[gw["iso3"].duplicated(keep=False)].sort_values(["iso3", "first_year"])
-print(shared[["iso3", "gwcode", "country_name", "first_year", "last_year"]].to_string(index=False) if len(shared) else "  none")
+columns = ["iso3", "gwcode", "country_name", "first_year", "last_year"]
+print(shared[columns].to_string(index=False) if len(shared) else "  none")
 
 cols = ["gwcode", "iso3", "country_name", "gw_abbr", "start_date", "end_date",
         "first_year", "last_year", "un_m49", "region"]

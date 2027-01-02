@@ -1,4 +1,7 @@
-import pandas as pd, numpy as np, sys, io, sqlite3
+import pandas as pd
+import numpy as np
+import sys
+import sqlite3
 from sklearn.metrics import average_precision_score as AP, roc_auc_score as AUC
 pd.set_option("display.width", 220); pd.set_option("display.max_columns", 40)
 R = sys.argv[1]

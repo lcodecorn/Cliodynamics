@@ -148,8 +148,8 @@ main = pre.loc[("primary", "e2")]
 row1, row2 = st.columns(2), st.columns(2)
 with row1[0].container(border=True, height="stretch"):
     st.html(f'<div class="finding-number">{b2_recall:.0%}</div>')
-    st.markdown(f"**Past violence is the strongest signal.** Three conflict-history variables alone put {b2_recall:.0%} "
-                f"of the {first_test}–{last_test} onsets in each year's top 20.")
+    st.markdown(f"**Past violence is the strongest signal.** Three conflict-history variables alone put "
+                f"{b2_recall:.0%} of the {first_test}–{last_test} onsets in each year's top 20.")
 with row1[1].container(border=True, height="stretch"):
     st.html(f'<div class="finding-number">{not_new:.0%}</div>')
     st.markdown(f"**Most onsets are not new conflicts.** Since 1991, {not_new:.0%} of onsets are the same armed group "

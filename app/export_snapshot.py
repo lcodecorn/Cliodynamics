@@ -77,7 +77,8 @@ def official_runs(mlflow, experiment: str) -> pd.DataFrame:
     runs["model"] = runs["name"].map({name: key for key, name in MODELS.items()})
     runs = runs[runs["model"].notna()]
     counts = runs.groupby(["tags.stage", "model"]).size()
-    assert (counts == 1).all() and len(counts) == 2 * len(MODELS), f"{experiment}: expected one run per model and stage, got\n{counts}"
+    assert (counts == 1).all() and len(counts) == 2 * len(MODELS), \
+        f"{experiment}: expected one run per model and stage, got\n{counts}"
     return runs
 
 
@@ -132,7 +133,8 @@ def retest_metrics(mlflow) -> pd.DataFrame:
             "target": runs["params.target"], "years": runs["params.years"],
             **{m: runs[f"metrics.{m}"] for m in ("pr_auc", "pr_auc_lo", "pr_auc_hi", "roc_auc", "recall_top20", "rows",
                                                   "onsets")},
-            "vs_b2": runs[f"metrics.{diff}"], "vs_b2_lo": runs[f"metrics.{diff}_lo"], "vs_b2_hi": runs[f"metrics.{diff}_hi"],
+            "vs_b2": runs[f"metrics.{diff}"],
+            "vs_b2_lo": runs[f"metrics.{diff}_lo"], "vs_b2_hi": runs[f"metrics.{diff}_hi"],
         })
         tables.append(table)
     return pd.concat(tables, ignore_index=True)

@@ -1,4 +1,7 @@
-import pandas as pd, numpy as np, zipfile, sys, io
+import pandas as pd
+import numpy as np
+import zipfile
+import sys
 R, D = sys.argv[1], sys.argv[2]
 panel = pd.read_parquet(f"{R}/data/processed/panel.parquet")
 key = panel[["iso3","gwcode","year","conflict_t","years_since_conflict","conflict_onset_t1"]].astype({"gwcode":int,"year":int})

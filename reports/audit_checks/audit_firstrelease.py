@@ -1,4 +1,6 @@
-import pandas as pd, numpy as np, zipfile, sys
+import pandas as pd
+import zipfile
+import sys
 from sklearn.metrics import average_precision_score as AP, roc_auc_score as AUC
 R, SP = sys.argv[1], sys.argv[2]
 m = pd.read_csv(f"{SP}/views_matched.csv")

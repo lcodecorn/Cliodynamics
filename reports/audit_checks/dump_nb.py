@@ -1,4 +1,6 @@
-import json, sys, pathlib
+import json
+import sys
+import pathlib
 src, out = sys.argv[1], sys.argv[2]
 for p in sorted(pathlib.Path(src).glob("*.ipynb")):
     nb = json.loads(p.read_text(encoding="utf-8"))
@@ -18,4 +20,4 @@ for p in sorted(pathlib.Path(src).glob("*.ipynb")):
             elif o.get("output_type") == "error":
                 lines.append("--- ERROR: " + o.get("ename","") + ": " + o.get("evalue",""))
     (pathlib.Path(out) / (p.stem + ".txt")).write_text("\n".join(lines), encoding="utf-8")
-    print(p.name, len(nb["cells"]), "cells", sum(len(l) for l in lines), "chars")
+    print(p.name, len(nb["cells"]), "cells", sum(len(line) for line in lines), "chars")
