@@ -36,3 +36,15 @@ None. One cosmetic issue after the run: the summary figure printed event counts 
 **Decision under the pre-registered rule: inconclusive.** The interval of the primary comparison crosses zero, at −0.002.
 
 Absolute levels on the primary target: PR-AUC 0.034 for B2, 0.046 for E2, 0.057 for LightGBM, 0.021 at random. Every metric of every model is in the notebook, with the findings.
+
+## Note on line endings (added 2027-01-02)
+
+The fingerprints of the pre-registration and of the review files were computed on a Windows copy, with CRLF line endings. Git stores them with LF line endings, so `sha256sum` on a fresh clone gives different values, although their content is unchanged, character for character. Both values:
+
+| File | SHA-256, CRLF (recorded) | SHA-256, LF (as stored in Git) |
+|---|---|---|
+| `docs/preregistration_pre1990.md` | `638439e789e07671…` | `e24fe34ca1f3eda4…` |
+| `reports/onset_review_pre1990.csv` | `d7f2458212e16641…` | `3531057462f8bcb4…` |
+| `reports/onset_review.csv` | `900a1b966518e46b…` | `d3453a4822489e72…` |
+
+The three Python files (`targets_1946.py`, `targets.py`, `modeling.py`) had LF line endings when they were fingerprinted: their values are the same in both forms. The panel fingerprint is computed from the data, not from a file. Since 2027-01-02, `.gitattributes` keeps LF line endings on every machine, and the test `tests/test_protocol.py`, run by CI on every push, checks that each of these files still matches its recorded fingerprint.

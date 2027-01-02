@@ -1,0 +1,10 @@
+# Same bytes on every machine: text files are stored and checked out with LF line endings, also on Windows.
+# The pre-registered files are identified by their SHA-256 fingerprint, which depends on the line endings
+# (see tests/test_protocol.py).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.parquet binary
+*.duckdb binary
+*.db binary

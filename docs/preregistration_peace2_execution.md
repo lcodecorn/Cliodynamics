@@ -39,3 +39,15 @@ None. One implementation detail: `log_years_since_conflict` is computed in doubl
 - **File:** `reports/forecast_2026_peace2.csv`, 140 countries at risk, created 2026-12-26 19:10 UTC, SHA-256 `cf533252ff836a57…`.
 - **Model:** E2 and B2 trained on feature years 1990–2024.
 - **Scoring:** when UCDP/PRIO ACD 27.1 is published (expected mid-2027), with the same metrics. The result will be added here.
+
+## Note on line endings (added 2027-01-02)
+
+The fingerprints above were computed on a Windows copy of the files, with CRLF line endings. Git stores them with LF line endings, so `sha256sum` on a fresh clone gives different values for the Markdown and CSV files, although their content is unchanged, character for character. Both values:
+
+| File | SHA-256, CRLF (recorded) | SHA-256, LF (as stored in Git) |
+|---|---|---|
+| `docs/preregistration_peace2.md` | `cd2e45e55c89fae1…` | `5888a885fb226500…` |
+| `reports/onset_review.csv` | `900a1b966518e46b…` | `d3453a4822489e72…` |
+| `reports/forecast_2026_peace2.csv` | `cf533252ff836a57…` | `597a73969f331204…` |
+
+`src/cliodynamics/targets.py` had LF line endings when it was fingerprinted: its value is the same in both forms. Since 2027-01-02, `.gitattributes` keeps LF line endings on every machine, and the test `tests/test_protocol.py`, run by CI on every push, checks that each of these files still matches its recorded fingerprint.
